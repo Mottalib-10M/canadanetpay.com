@@ -44,7 +44,7 @@ export default function GISCalculator() {
     <div className="grid gap-8 lg:grid-cols-5">
       <div className="lg:col-span-2">
         <FormCard title="Your household">
-          <Select id="gis-situation" label="Marital situation" value={situation} onChange={setSituation} options={GIS_SITUATIONS} help="A common-law partner counts after one year of living together." />
+          <Select id="gis-situation" label="Marital situation" value={situation} onChange={setSituation} options={GIS_SITUATIONS} help="Spouse includes a common-law partner, after one year of living together." />
           <InputField label="Your income, without OAS or GIS" value={other} onChange={setOther} suffix="/year" help="CPP or QPP, workplace pension, RRIF, interest, rent, foreign pensions. Last year's figures." />
           <InputField label="Your employment or self-employment income" value={earnings} onChange={setEarnings} suffix="/year" help="The first $5,000 and half of the next $10,000 are not counted." />
           {couple && <InputField label="Your spouse's income, without OAS, GIS or Allowance" value={spouse} onChange={setSpouse} suffix="/year" help="Enter it after the same earnings exemption." />}

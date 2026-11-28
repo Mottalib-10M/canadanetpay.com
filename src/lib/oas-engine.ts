@@ -329,7 +329,7 @@ export function retirementIncome(input: RetirementInput): RetirementResult {
 
 export const GIS_SITUATIONS: Array<{ value: GisSituation; label: string }> = [
   { value: 'single', label: 'Single, widowed or divorced' },
-  { value: 'spouse-oas', label: 'Spouse or partner receives the full OAS pension' },
-  { value: 'spouse-allowance', label: 'Spouse or partner (60-64) receives the Allowance' },
-  { value: 'spouse-none', label: 'Spouse or partner receives neither OAS nor the Allowance' },
+  { value: 'spouse-oas', label: 'Spouse gets the full OAS' },
+  { value: 'spouse-allowance', label: 'Spouse on the Allowance' },
+  { value: 'spouse-none', label: 'Spouse gets no OAS benefit' },
 ];

@@ -6,8 +6,8 @@ import InputField from '../ui/InputField';
 import { Select, FormCard, Headline, Line, ResultCard, Body, Rule, Note, money, dollars } from './oas-ui';
 
 const KINDS = [
-  { value: 'allowance', label: 'Allowance: my spouse or partner receives OAS and GIS' },
-  { value: 'survivor', label: 'Allowance for the Survivor: my spouse or partner has died' },
+  { value: 'allowance', label: 'Allowance (spouse on GIS)' },
+  { value: 'survivor', label: 'Allowance for the Survivor' },
 ];
 
 export default function AllowanceCalculator() {
@@ -35,7 +35,7 @@ export default function AllowanceCalculator() {
     <div className="grid gap-8 lg:grid-cols-5">
       <div className="lg:col-span-2">
         <FormCard title="You are 60 to 64">
-          <Select id="alw-kind" label="Which benefit" value={kind} onChange={setKind} options={KINDS} help="Both require 10 years in Canada after 18 and living in Canada." />
+          <Select id="alw-kind" label="Which benefit" value={kind} onChange={setKind} options={KINDS} help="Allowance: your spouse or partner receives OAS and GIS. Allowance for the Survivor: your spouse or partner has died. Both require 10 years in Canada after 18 and living in Canada." />
           <InputField label="Your income, without OAS benefits" value={own} onChange={setOwn} suffix="/year" help="CPP or QPP (including a survivor's pension), pensions, RRSP withdrawals, interest. Last year's figures." />
           <InputField label="Your employment or self-employment income" value={earnings} onChange={setEarnings} suffix="/year" help="The first $5,000 and half of the next $10,000 are not counted." />
           {!survivor && <InputField label="Your spouse's income, without OAS or GIS" value={partner} onChange={setPartner} suffix="/year" help="Their CPP, pensions and other income, after their own earnings exemption." />}

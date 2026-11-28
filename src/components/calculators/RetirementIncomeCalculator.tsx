@@ -42,7 +42,7 @@ export default function RetirementIncomeCalculator() {
       <div className="lg:col-span-2">
         <FormCard title="Your retirement income">
           <InputField label="Your CPP or QPP pension" value={cpp} onChange={setCpp} suffix="/month" help={`From your My Service Canada Account statement. The 2026 maximum at 65 is ${money(CPP_MAX_RETIREMENT_65)}.`} />
-          <Select id="ret-situation" label="Marital situation" value={situation} onChange={setSituation} options={GIS_SITUATIONS} />
+          <Select id="ret-situation" label="Marital situation" value={situation} onChange={setSituation} options={GIS_SITUATIONS} help="Spouse includes a common-law partner, after one year of living together." />
           {couple && <InputField label="Your spouse's income, without OAS, GIS or Allowance" value={spouse} onChange={setSpouse} suffix="/year" help="Their CPP and pensions included." />}
           <InputField label="Years in Canada after 18" value={years} onChange={setYears} prefix="" suffix="years" />
           <Select id="ret-start" label="Age you start OAS" value={startAge} onChange={setStartAge} options={START_AGES} help="No GIS is paid while OAS is deferred." />

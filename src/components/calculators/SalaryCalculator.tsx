@@ -64,7 +64,7 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
   return (
     <div className="grid gap-8 lg:grid-cols-5">
       {/* Input Panel */}
-      <div className="lg:col-span-2 space-y-5">
+      <div className="lg:col-span-2 space-y-5 lg:sticky lg:top-24 lg:self-start">
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface p-6">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{fr ? 'Votre situation' : 'Your Details'}</h2>
 

@@ -25,8 +25,8 @@ export default function BreakdownBar({ segments, total, lang = 'en'}: Props) {
           return (
             <div
               key={i}
-              className="bar-segment relative group"
-              style={{ '--bar-width': `${pct}%`, backgroundColor: seg.color } as any}
+              className="relative group"
+              style={{ width: `${pct}%`, backgroundColor: seg.color }}
               title={`${seg.label}: ${formatPercent(pct)}`}
               role="img"
               aria-label={`${seg.label}: ${formatPercent(pct)}`}

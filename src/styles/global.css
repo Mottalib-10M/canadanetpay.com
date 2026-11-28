@@ -181,3 +181,5 @@ footer { background:#2A0006 !important; border-top:6px solid var(--charte-forte)
 footer, footer *:not(svg):not(path) { color:#F1E4E6 !important; border-color:rgba(255,255,255,.18) !important; }
 footer *:not(svg):not(path) { background-color:transparent !important; }
 footer a { color:#fff !important; text-decoration:underline; text-decoration-color:#E18794; }
+/* Fil d'Ariane posé sur le bandeau rouge : blanc et blanc atténué (contraste ≥ 4,5 sur var(--charte-forte)) */
+@media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) nav[aria-label="Breadcrumb"] a { color:#fff !important; } main > div.mb-4:has(> h1) nav[aria-label="Breadcrumb"] :is(span, svg) { color:#FBE3E6 !important; } }
