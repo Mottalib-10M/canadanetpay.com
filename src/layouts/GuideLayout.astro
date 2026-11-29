@@ -129,14 +129,15 @@ const articleSchema = buildArticleSchema(
   <Header lang={lang} />
 
   <main id="main-content" class="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-8">
-    <Breadcrumbs items={breadcrumbs.map((b) => ({ name: b.label, url: b.href ?? '' }))} />
+    {/* Bandeau héros de l'accueil (main > div.mb-4:has(> h1), global.css) : fil d'Ariane, titre et intro */}
+    <div class="mb-4">
+      <Breadcrumbs items={breadcrumbs.map((b) => ({ name: b.label, url: b.href ?? '' }))} />
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">{title}</h1>
+      <p class={`${avecSimu ? "mt-2" : "mt-3"} text-gray-600 dark:text-gray-400 ${avecSimu ? 'text-base sm:text-lg' : 'text-lg'}`}>{intro ?? description}</p>
+    </div>
 
     <article class="prose prose-lg dark:prose-invert max-w-none mt-4">
-      <header class={`not-prose ${avecSimu ? 'mb-3' : 'mb-8'}`}>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">{title}</h1>
-        <p class={`mt-3 text-gray-600 dark:text-gray-400 ${avecSimu ? 'text-base sm:text-lg' : 'text-lg'}`}>{intro ?? description}</p>
-        {!avecSimu && <AuthorByline publishDate={publishDate} modifiedDate={modifiedDate} />}
-      </header>
+      {!avecSimu && <header class="not-prose mb-8"><AuthorByline publishDate={publishDate} modifiedDate={modifiedDate} /></header>}
       {resumeAffiche && (avecSimu ? (
       <p class="not-prose mb-4 text-base leading-relaxed text-gray-700 dark:text-gray-300">
         {resumeTete}{resumeSuite && (<><input type="checkbox" id="resume-suite" class="peer sr-only" aria-label={plusLabel} /><span class="hidden peer-checked:inline">{' '}{resumeSuite}</span>{' '}<label for="resume-suite" class="cursor-pointer whitespace-nowrap font-medium text-brand-600 underline dark:text-brand-400 peer-checked:hidden">{plusLabel}</label></>)}
