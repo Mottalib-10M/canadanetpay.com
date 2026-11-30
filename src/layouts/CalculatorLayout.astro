@@ -47,7 +47,7 @@ const resumeSuite = phrases.slice(2).join(' ');
 const canonical = buildCanonical(slug);
 
 const breadcrumbItems = [
-  { name: 'Home', url: SITE_URL },
+  { name: lang === 'fr' ? 'Accueil' : 'Home', url: lang === 'fr' ? `${SITE_URL}/fr/` : SITE_URL },
   { name: title, url: canonical },
 ];
 
@@ -122,7 +122,7 @@ const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
 
   <Header lang={lang} />
 
-  <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+  <main id="main-content" class="mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6 sm:pb-8">
     <div class="mb-4">
       {slug !== '/' && <Breadcrumbs items={breadcrumbItems} />}
       <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-white">
@@ -135,7 +135,7 @@ const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
 
     {resumeAffiche && (
       <p class="mb-5 leading-relaxed text-gray-700 dark:text-gray-300">
-        {resumeTete}{(resumeMilieu || resumeSuite) && (<><input type="checkbox" id="resume-suite" class="peer sr-only" aria-label="Read more" />{resumeMilieu && <span class="hidden sm:inline peer-checked:inline">{' '}{resumeMilieu}</span>}{resumeSuite && <span class="hidden peer-checked:inline">{' '}{resumeSuite}</span>}{' '}<label for="resume-suite" class={`cursor-pointer whitespace-nowrap font-medium text-brand-600 underline dark:text-brand-400 peer-checked:hidden${resumeSuite ? '' : ' sm:hidden'}`}>Read more</label></>)}
+        {resumeTete}{(resumeMilieu || resumeSuite) && (<><input type="checkbox" id="resume-suite" class="peer sr-only" aria-label={lang === 'fr' ? 'Lire la suite' : 'Read more'} />{resumeMilieu && <span class="hidden sm:inline peer-checked:inline">{' '}{resumeMilieu}</span>}{resumeSuite && <span class="hidden peer-checked:inline">{' '}{resumeSuite}</span>}{' '}<label for="resume-suite" class={`cursor-pointer whitespace-nowrap font-medium text-brand-600 underline dark:text-brand-400 peer-checked:hidden${resumeSuite ? '' : ' sm:hidden'}`}>{lang === 'fr' ? 'Lire la suite' : 'Read more'}</label></>)}
       </p>
     )}
 
@@ -143,13 +143,13 @@ const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
 
     <div data-chrome class="mt-8 flex items-center gap-4 rounded-lg border border-gray-200 dark:border-gray-700 px-5 py-4">
       <div class="text-sm">
-        <p class="font-semibold text-gray-900 dark:text-white">By <a href="/about/" class="text-brand-600 hover:underline dark:text-brand-400">Radif Partners</a></p>
-        <p class="text-gray-500 dark:text-gray-400">Passionate about personal finance, Publisher of calculators and practical guides</p>
+        <p class="font-semibold text-gray-900 dark:text-white">{lang === 'fr' ? 'Par' : 'By'} <a href="/about/" class="text-brand-600 hover:underline dark:text-brand-400">Radif Partners</a></p>
+        <p class="text-gray-500 dark:text-gray-400">{lang === 'fr' ? 'Passionné de finances personnelles, éditeur de calculateurs et de guides pratiques' : 'Passionate about personal finance, Publisher of calculators and practical guides'}</p>
       </div>
     </div>
 
     <p data-chrome class="mt-4 text-sm text-gray-500 dark:text-gray-500">
-      Updated for 2026 &middot; Last verified {verified} &middot; Sources: <Fragment set:html={sourcesLine} />
+      {lang === 'fr' ? <>Mis à jour pour 2026 &middot; Dernière vérification {verified} &middot; Sources :</> : <>Updated for 2026 &middot; Last verified {verified} &middot; Sources:</>} <Fragment set:html={sourcesLine} />
     </p>
 
     <slot name="content" />
@@ -157,7 +157,7 @@ const ogLocale = lang === 'fr' ? 'fr_CA' : 'en_CA';
     {faqs.length > 0 && (
       <section data-chrome class="mt-12" aria-labelledby="faq-heading">
         <h2 id="faq-heading" class="text-2xl font-bold text-gray-900 dark:text-white">
-          Frequently Asked Questions
+          {lang === 'fr' ? 'Questions fréquentes' : 'Frequently Asked Questions'}
         </h2>
         <div class="mt-6">
           <FAQAccordion faqs={faqs} />

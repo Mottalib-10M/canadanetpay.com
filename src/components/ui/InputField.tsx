@@ -10,24 +10,27 @@ interface Props {
   max?: number;
   step?: number;
   help?: string;
+  /** Langue de la page : séparateur de milliers « 75,000 » en anglais, « 75 000 » en français (jamais celui du navigateur). */
+  lang?: 'en' | 'fr';
 }
 
-/** Format integer with space as thousands separator: 75000 → "75 000" */
-function fmtNum(n: number): string {
+/** Format integer with the page's thousands separator: 75000 → "75,000" (en) or "75 000" (fr) */
+function fmtNum(n: number, sep: string): string {
   if (!n) return '';
-  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 }
 
-export default function InputField({ label, value, onChange, prefix = '$', suffix, min = 0, max, step = 1000, help }: Props) {
+export default function InputField({ label, value, onChange, prefix = '$', suffix, min = 0, max, step = 1000, help, lang = 'en' }: Props) {
+  const sep = lang === 'fr' ? ' ' : ',';
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [display, setDisplay] = useState(fmtNum(value));
+  const [display, setDisplay] = useState(fmtNum(value, sep));
 
   // Sync display when value changes externally (not while user is typing)
   useEffect(() => {
     if (inputRef.current && inputRef.current === document.activeElement) return;
-    setDisplay(fmtNum(value));
-  }, [value]);
+    setDisplay(fmtNum(value, sep));
+  }, [value, sep]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const el = e.target;
@@ -43,7 +46,7 @@ export default function InputField({ label, value, onChange, prefix = '$', suffi
     if (isNaN(num)) return;
 
     onChange(num);
-    const formatted = fmtNum(num);
+    const formatted = fmtNum(num, sep);
     setDisplay(formatted);
 
     // Restore cursor: count digits before old cursor, find same position in formatted string
@@ -51,7 +54,7 @@ export default function InputField({ label, value, onChange, prefix = '$', suffi
     let newPos = 0, counted = 0;
     for (let i = 0; i < formatted.length; i++) {
       if (counted >= digitsBeforeCursor) break;
-      if (formatted[i] !== ' ') counted++;
+      if (formatted[i] !== sep) counted++;
       newPos = i + 1;
     }
     requestAnimationFrame(() => { el.setSelectionRange(newPos, newPos); });
@@ -75,7 +78,7 @@ export default function InputField({ label, value, onChange, prefix = '$', suffi
           inputMode="numeric"
           value={display}
           onChange={handleChange}
-          onBlur={() => setDisplay(fmtNum(value))}
+          onBlur={() => setDisplay(fmtNum(value, sep))}
           className={`w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 text-lg font-medium tabular-nums text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors ${prefix ? 'pl-10' : 'pl-4'} ${suffix ? 'pr-16' : 'pr-4'}`}
           aria-describedby={help ? `${id}-help` : undefined}
         />

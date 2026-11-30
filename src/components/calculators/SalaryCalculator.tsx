@@ -69,6 +69,7 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{fr ? 'Votre situation' : 'Your Details'}</h2>
 
           <InputField
+            lang={lang}
             label={fr ? 'Salaire brut annuel' : 'Annual Gross Salary'}
             value={gross}
             onChange={setGross}
@@ -115,6 +116,7 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
 
           {/* RRSP */}
           <InputField
+            lang={lang}
             label={fr ? 'Cotisation au REER' : 'RRSP Contribution'}
             value={rrsp}
             onChange={setRrsp}

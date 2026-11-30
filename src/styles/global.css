@@ -168,11 +168,13 @@ header nav img[src^="data:"], header nav img[src$="logo.svg"] { background: #fff
 body { --color-primary: var(--charte-forte); --color-primary-dark: #A8041A; } header { border-bottom: 3px solid var(--charte-forte) !important; }
 
 /* --- v3 (reprise du 2026-11-25) : bandeau héros rouge, carte simulateur, sections, pied sombre ; aplats sans ombre --- */
-@media (prefers-color-scheme: light) { main > div.mb-4:has(> h1), main > div.mb-4:has(> h1) + p { background:var(--charte-forte) !important; border-image:linear-gradient(var(--charte-forte) 0 0) fill 0 / 0 / 3rem 100vmax 0; border-style:solid; border-width:0; margin:0 !important; padding-top:1rem; padding-bottom:1rem; } }
+@media (prefers-color-scheme: light) { main > div.mb-4:has(> h1), main > div.mb-4:has(> h1) + p { background:var(--charte-forte) !important; border-image:linear-gradient(var(--charte-forte) 0 0) fill 0 / 0 / 3rem 100vmax 0; border-style:solid; border-width:0; margin:0 !important; padding-top:1rem; padding-bottom:.5rem; } }
+/* Gabarit calculateur (main pt-2) : bandeau qui ne remonte que de .5rem, premier champ dans le premier écran (check-premier-ecran, 2026-11-30) */
+@media (prefers-color-scheme: light) { main.pt-2 > div.mb-4:has(> h1) { border-image-outset:.5rem 100vmax 0; } }
 @media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) :is(h1,p), main > div.mb-4:has(> h1) + p, main > div.mb-4:has(> h1) + p :is(span,label) { color:#fff !important; } }
 @media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) + p label { text-decoration-color:var(--charte-seconde); } }
 @media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) + p { border-image:linear-gradient(var(--charte-forte) 0 0) fill 0 / 0 / 0 100vmax 8rem; border-style:solid !important; border-width:0 !important; } }
-@media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) + p + div[data-chrome] { position:relative; background:#fff !important; border-top:6px solid #2A0006 !important; border-radius:14px; padding:1rem; margin-top:1.5rem; margin-bottom:2.5rem; } }
+@media (prefers-color-scheme: light) { main > div.mb-4:has(> h1) + p + div[data-chrome] { position:relative; background:#fff !important; border-top:6px solid #2A0006 !important; border-radius:14px; padding:1rem; margin-top:1rem; margin-bottom:2.5rem; } }
 @media (prefers-color-scheme: light) { main [class*="text-brand-200"], main [class*="text-brand-100"] { color:#fff !important; } }
 @media (prefers-color-scheme: light) { main section[data-chrome]:nth-of-type(odd) { background:#FBF0F2; box-shadow:0 0 0 100vmax #FBF0F2; clip-path:inset(0 -100vmax); padding-top:1.5rem; padding-bottom:1.5rem; } }
 @media (prefers-color-scheme: light) { main h2 { border-left:8px solid var(--charte-forte); padding-left:.6rem; } }

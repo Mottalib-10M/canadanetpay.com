@@ -44,7 +44,7 @@ export default function ClawbackCalculator() {
           <Body>
             <Line label={`Threshold for ${year} income`} value={dollars(row.threshold)} />
             <Line label="Income above the threshold" value={dollars(r.excess)} />
-            <Line label={`× ${Math.round(RECOVERY_RATE * 100)} %`} value={money(r.excess * RECOVERY_RATE)} muted />
+            <Line label={`× ${Math.round(RECOVERY_RATE * 100)}%`} value={money(r.excess * RECOVERY_RATE)} muted />
             <Line label="Capped at the OAS received" value={r.full ? 'yes, all of it is repaid' : 'no'} muted />
             <Line label="Whole pension recovered from (published)" value={dollars(fullAt)} muted />
             <Rule />

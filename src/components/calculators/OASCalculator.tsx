@@ -9,9 +9,9 @@ import { Select, FormCard, Headline, Line, ResultCard, Body, Rule, Note, money, 
 
 const RULES: Record<string, string> = {
   'no-deferral': 'pension from 65',
-  'partial-deferred': 'residence at 65, raised 0.6 % per month deferred',
+  'partial-deferred': 'residence at 65, raised 0.6% per month deferred',
   'partial-at-approval': 'more years of residence at the later start, no deferral increase',
-  'full-deferred': 'full pension, raised 0.6 % per month after reaching 40 years',
+  'full-deferred': 'full pension, raised 0.6% per month after reaching 40 years',
   none: 'fewer than 10 years in Canada after 18',
 };
 
@@ -42,11 +42,11 @@ export default function OASCalculator() {
       <div className="lg:col-span-2">
         <FormCard title="Your situation">
           <InputField label="Years lived in Canada after age 18" value={years} onChange={setYears} prefix="" suffix="years" help={`Count at 65. ${OAS_MIN_YEARS} years opens a partial pension, ${OAS_FULL_YEARS} gives the full one; more than 40 still counts as 40.`} />
-          <Select id="oas-start" label="Age you start OAS" value={startAge} onChange={setStartAge} options={START_AGES} help="Each month of delay after 65 adds 0.6 %, up to 36 % at 70." />
+          <Select id="oas-start" label="Age you start OAS" value={startAge} onChange={setStartAge} options={START_AGES} help="Each month of delay after 65 adds 0.6%, up to 36% at 70." />
           {startAge > 65 && startAge < 70 && (
             <Select id="oas-extra" label="Plus extra months" value={extra} onChange={setExtra} options={EXTRA_MONTHS} />
           )}
-          <Select id="oas-band" label="Your age now" value={band} onChange={setBand} options={AGE_BANDS} help="The pension rises 10 % from the month after your 75th birthday." />
+          <Select id="oas-band" label="Your age now" value={band} onChange={setBand} options={AGE_BANDS} help="The pension rises 10% from the month after your 75th birthday." />
           <InputField label="Other net income for the year" value={income} onChange={setIncome} suffix="/year" help="CPP, pensions, RRIF, work, investments: line 23400 without OAS. Used only for the recovery tax." />
         </FormCard>
       </div>
@@ -55,8 +55,8 @@ export default function OASCalculator() {
           <Headline label="Your OAS pension per month" value={money(r.monthly)} sub={<>{OAS_QUARTER} &middot; {money(r.annual)} a year</>} />
           <Body>
             <Line label="Full pension this quarter" value={money(band === '75plus' ? OAS_75_PUBLISHED : OAS_FULL_MONTHLY)} muted />
-            <Line label={`Residence fraction (${r.yearsUsed}/40)`} value={r.eligible ? `${(r.fraction * 100).toFixed(1)} %` : 'not eligible'} />
-            <Line label="Deferral increase" value={r.deferralFactor > 1 ? `+${((r.deferralFactor - 1) * 100).toFixed(1)} %` : 'none'} />
+            <Line label={`Residence fraction (${r.yearsUsed}/40)`} value={r.eligible ? `${(r.fraction * 100).toFixed(1)}%` : 'not eligible'} />
+            <Line label="Deferral increase" value={r.deferralFactor > 1 ? `+${((r.deferralFactor - 1) * 100).toFixed(1)}%` : 'none'} />
             <Line label="Rule applied" value={RULES[r.eligible ? r.rule : 'none']} muted />
             <Rule />
             <Line label="If you started at 65 instead" value={money(at65.monthly)} />
@@ -65,7 +65,7 @@ export default function OASCalculator() {
           </Body>
         </ResultCard>
         <Note>
-          Amounts for {OAS_QUARTER}, indexed every quarter. The calculator assumes you keep living in Canada while you defer, so each extra year of residence counts, and it keeps the highest of the three amounts the Old Age Security Act allows (s. 7.1(3)). Recovery tax: 15 % of net income above {dollars(REC2026.threshold)} for 2026, withheld from {REC2026.period}.
+          Amounts for {OAS_QUARTER}, indexed every quarter. The calculator assumes you keep living in Canada while you defer, so each extra year of residence counts, and it keeps the highest of the three amounts the Old Age Security Act allows (s. 7.1(3)). Recovery tax: 15% of net income above {dollars(REC2026.threshold)} for 2026, withheld from {REC2026.period}.
           {' '}<a href="/methodology/#oas" className="underline">How this is calculated</a>.
         </Note>
       </div>
