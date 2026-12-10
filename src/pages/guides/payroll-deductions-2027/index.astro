@@ -1,8 +1,8 @@
 ---
 import GuideLayout from '../../../layouts/GuideLayout.astro';
 import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
-import { CPP_RATE, CPP_MAX_PENSIONABLE_EARNINGS, CPP_MAX_CONTRIBUTION, CPP2_MAX_PENSIONABLE_EARNINGS, CPP2_MAX_CONTRIBUTION, EI_RATE, EI_MAX_INSURABLE_EARNINGS, EI_MAX_CONTRIBUTION, EI_RATE_QUEBEC, EI_MAX_CONTRIBUTION_QUEBEC, BASIC_PERSONAL_AMOUNT } from '../../../data/federal-tax-2025';
-import { CPP_2027, CPP2_2027, EI_2027, contributions2027 } from '../../../data/payroll-2027';
+import { CPP_RATE, CPP_MAX_PENSIONABLE_EARNINGS, CPP_MAX_CONTRIBUTION, CPP2_MAX_PENSIONABLE_EARNINGS, CPP2_MAX_CONTRIBUTION, EI_RATE, EI_MAX_INSURABLE_EARNINGS, EI_MAX_CONTRIBUTION, EI_RATE_QUEBEC, EI_MAX_CONTRIBUTION_QUEBEC, BASIC_PERSONAL_AMOUNT, BPA_MINIMUM, CANADA_EMPLOYMENT_AMOUNT, FEDERAL_BRACKETS, QPP_RATE, QPP_MAX_CONTRIBUTION, QPIP_RATE, QPIP_MAX_INSURABLE_EARNINGS, QPIP_MAX_CONTRIBUTION } from '../../../data/federal-tax-2025';
+import { CPP_2027, CPP2_2027, EI_2027, QPP_2027, QPIP_2027, FEDERAL_2027, contributions2027 } from '../../../data/payroll-2027';
 import { calculateCPPContribution, calculateEIContribution } from '../../../lib/tax-engine-ca';
 import { formatCurrency } from '../../../lib/format';
 const $ = (x: number) => formatCurrency(Math.round(x));
@@ -16,23 +16,24 @@ const SRC = [
   { url: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html', name: 'Canada Revenue Agency, CPP contribution rates, maximums and exemptions (2027 row, page modified 2026-11-09)' },
   { url: 'https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/reports/premium/rates2027.html', name: 'Employment and Social Development Canada, Summary of the 2027 Actuarial Report on the EI Premium Rate (2026-09-17)' },
   { url: 'https://laws-lois.justice.gc.ca/eng/acts/c-8/', name: 'Canada Pension Plan Act: second earnings ceiling set at 114% of the YMPE' },
-  { url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html', name: 'Canada Revenue Agency, indexation of personal income tax and benefit amounts (2027 not yet published)' },
+  { url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html', name: 'Canada Revenue Agency, indexation of personal income tax and benefit amounts (2027 figures, page modified 2026-11-26)' },
+  { url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html', name: 'Canada Revenue Agency, T4127 Payroll Deductions Formulas, 124th edition, effective January 1, 2027 (QPP and QPIP 2027, provincial tables)' },
 ];
 ---
 
 <GuideLayout
   title="Payroll Deductions 2027 Canada: CPP 5.75%, EI 1.64%"
-  intro="Payroll deductions 2027: the CPP, CPP2 and EI figures already set for January, what they do to a paycheque, and what the CRA has still to publish."
+  intro="Payroll deductions 2027: the CPP, CPP2 and EI figures already set for January, what they do to a paycheque, and the indexed federal tax brackets the CRA published on November 26, 2026."
   description="Payroll deductions 2027 in Canada: CPP falls to 5.75% on earnings up to $76,700, CPP2 to $87,400, EI at 1.64% up to $70,800. Calculator and 2026 comparison."
   publishDate="2026-11-22"
-  modifiedDate="2026-11-22"
+  modifiedDate="2026-12-10"
   breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: 'Payroll Deductions 2027' }]}
-  resume={`For 2027, the payroll deductions that come off every Canadian paycheque outside Quebec are already set. The Canada Revenue Agency has published a CPP employee rate of 5.75 percent, down from 5.95 percent, on earnings between the $3,500 exemption and a maximum of $76,700, for a maximum contribution of $4,209. The second ceiling for CPP2 rises to $87,400, with the 4 percent rate unchanged and a maximum of $428. The Canada Employment Insurance Commission set the EI premium at $1.64 per $100 of insurable earnings, up from $1.63, on earnings up to $70,800, a maximum of $1,161.12. Together, an employee at or above the ceilings pays at most ${$2(max27)} in 2027, against ${$2(max26)} in 2026. The indexed federal tax brackets and the basic personal amount for 2027 had not yet been published by the CRA on November 21, 2026.`}
+  resume={`For 2027, the payroll deductions that come off every Canadian paycheque outside Quebec are already set. The Canada Revenue Agency has published a CPP employee rate of 5.75 percent, down from 5.95 percent, on earnings between the $3,500 exemption and a maximum of $76,700, for a maximum contribution of $4,209. The second ceiling for CPP2 rises to $87,400, with the 4 percent rate unchanged and a maximum of $428. The Canada Employment Insurance Commission set the EI premium at $1.64 per $100 of insurable earnings, up from $1.63, on earnings up to $70,800, a maximum of $1,161.12. Together, an employee at or above the ceilings pays at most ${$2(max27)} in 2027, against ${$2(max26)} in 2026. On November 26, 2026 the CRA also published the indexed federal tax brackets for 2027: thresholds rise by 2.6 percent, the 14 percent rate now applies up to $60,044, and the basic personal amount reaches $16,879.`}
   faqs={[
     { question: 'Will my CPP deductions go down in 2027?', answer: 'Yes, at every salary level. The rate falls from 5.95% to 5.75%, which more than offsets the higher ceiling: the maximum contribution moves from $4,230.45 to $4,209.00, and CPP and CPP2 together peak at $4,637 instead of $4,646.45. Your employer pays the same amount again, at the same rate.' },
     { question: 'Why do my EI premiums rise in 2027?', answer: 'Two things move at once. The premium rate set by the Canada Employment Insurance Commission goes from $1.63 to $1.64 per $100 of insurable earnings, and the maximum insurable earnings rise from $68,900 to $70,800 with average wages. A worker at the ceiling pays $1,161.12, which is $38.05 more than in 2026.' },
-    { question: 'When will the 2027 federal tax brackets be published?', answer: 'The Canada Revenue Agency publishes the indexation rate and the new thresholds once the consumer price index for September is known, usually in November. Until then this site uses the 2026 brackets for income tax. The CPP and EI figures on this page are final and already used by payroll software for January.' },
-    { question: 'Do these figures apply in Quebec?', answer: 'Only the EI part. Quebec employees pay a reduced EI premium of $1.29 per $100 in 2027, at most $913.32, because the Quebec Parental Insurance Plan covers parental benefits. Instead of CPP they contribute to the Quebec Pension Plan, whose 2027 rates Retraite Québec had not yet posted when this page was written.' },
+    { question: 'What are the 2027 federal tax brackets?', answer: 'The Canada Revenue Agency published them on November 26, 2026, with an indexation of 2.6%: 14% up to $60,044, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above. The basic personal amount rises to $16,879 and the Canada employment amount to $1,540. The salary calculator on this site still applies the 2026 rules, which remain those of every 2026 paycheque.' },
+    { question: 'Do these figures apply in Quebec?', answer: 'Only the EI part. Quebec employees pay a reduced EI premium of $1.29 per $100 in 2027, at most $913.32, because the Quebec Parental Insurance Plan covers parental benefits. Instead of CPP they contribute to the Quebec Pension Plan, still 6.30% in 2027 on earnings up to $76,700, for a maximum of $4,611.60, and pay a QPIP premium of 0.43% on earnings up to $106,000, at most $455.80 (CRA, T4127 124th edition).' },
   ]}
 >
   <div slot="simulateur" data-chrome><MiniSimAutonome client:visible spacing="mb-4 mt-0" kind="payroll2027" lang="en" locale="en-CA" href="/" /></div>
@@ -83,19 +84,39 @@ const SRC = [
     at tax time: the base part of CPP gives a federal credit, while the enhanced part and CPP2 are deducted from income.
   </p>
 
-  <h2>What is not yet known for 2027</h2>
+  <h2>Federal income tax brackets for 2027</h2>
   <p>
-    Income tax is the larger deduction, and its 2027 parameters are still pending. Federal thresholds and credits such
-    as the basic personal amount ({$(BASIC_PERSONAL_AMOUNT)} in 2026) are indexed each January by the change in the
-    consumer price index over the twelve months to September. The Canada Revenue Agency publishes the resulting
-    figures, usually in November; on November 21, 2026 its indexation page still stopped at 2026. Provinces publish
-    their own indexed tables on a similar timetable. Until those tables are out, the salary calculator on this site
-    keeps using the 2026 brackets, and this page will add the 2027 thresholds as soon as they are official.
+    Income tax is the larger deduction. Federal thresholds and credits are indexed each January by the change in the
+    consumer price index over the twelve months to September, and on November 26, 2026 the Canada Revenue Agency
+    published the 2027 figures: an indexation of 2.6 percent. The rates themselves do not change.
   </p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Rate</th><th>2026, taxable income from</th><th>2027, taxable income from</th></tr></thead>
+      <tbody>
+        {FEDERAL_2027.brackets.map((b, i) => <tr><td>{pc(b.rate)}</td><td>{$(FEDERAL_BRACKETS[i].min)}</td><td>{$(b.from)}</td></tr>)}
+        <tr><td>Basic personal amount (maximum)</td><td>{$(BASIC_PERSONAL_AMOUNT)}</td><td>{$(FEDERAL_2027.bpaMax)}</td></tr>
+        <tr><td>Basic personal amount, top incomes</td><td>{$(BPA_MINIMUM)}</td><td>{$(FEDERAL_2027.bpaMin)}</td></tr>
+        <tr><td>Canada employment amount</td><td>{$(CANADA_EMPLOYMENT_AMOUNT)}</td><td>{$(FEDERAL_2027.canadaEmploymentAmount)}</td></tr>
+      </tbody>
+    </table>
+  </div>
   <p>
-    Quebec residents should also wait for Retraite Québec, which sets the Quebec Pension Plan rate and ceilings, and for
-    the Conseil de gestion de l'assurance parentale, which sets the QPIP premium. Neither had posted 2027 figures when
-    this page was written.
+    The basic personal amount shrinks gradually from {$(FEDERAL_2027.bpaMax)} to {$(FEDERAL_2027.bpaMin)} as net income
+    rises from {$(FEDERAL_2027.brackets[3].from)} to {$(FEDERAL_2027.brackets[4].from)}. The provincial and territorial
+    tables for 2027 are in the CRA payroll formulas (T4127, 124th edition, effective January 1, 2027): Ontario, for
+    example, starts its second bracket at $55,023 and raises its basic personal amount to $13,261. The salary calculator
+    on this site keeps the 2026 rules, which apply to every paycheque paid in 2026.
+  </p>
+
+  <h2>Quebec in 2027: QPP and QPIP</h2>
+  <p>
+    Quebec employees pay into the Quebec Pension Plan instead of CPP. Its employee rate is {pc(QPP_2027.rate)} in 2027, as in 2026
+    ({pc(QPP_RATE)}), on the same {$(QPP_2027.ympe)} ceiling as CPP, so the maximum contribution moves from
+    {$2(QPP_MAX_CONTRIBUTION)} to {$2(QPP_2027.max)}. The Quebec Parental Insurance Plan premium rate is
+    {pc(QPIP_2027.rate)} in 2027, as in 2026 ({pc(QPIP_RATE)}), while its ceiling rises from {$(QPIP_MAX_INSURABLE_EARNINGS)} to
+    {$(QPIP_2027.mie)}, a maximum of {$2(QPIP_2027.max)} against {$2(QPIP_MAX_CONTRIBUTION)} in 2026. These figures are
+    those of the CRA payroll formulas for January 2027.
   </p>
 
   <h2>Sources</h2>

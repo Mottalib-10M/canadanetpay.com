@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/date-maj.mjs",
     "build": "astro build && node scripts/typo-nbsp.mjs dist",
     "preview": "astro preview",
     "astro": "astro",

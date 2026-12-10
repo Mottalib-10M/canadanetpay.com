@@ -1,0 +1,4 @@
+[
+  {"page": "/oas-calculator/", "chiffre": "Montants SV et SRG janvier-mars 2027 (site : octobre-décembre 2026, src/data/oas-2026.ts)", "source": "Service Canada, Old Age Security payment amounts", "relireLe": "2026-12-20"},
+  {"page": "/oas-payment-dates/", "chiffre": "Dates de versement RPC/SV 2027", "source": "ESDC, CPP and OAS payment dates", "relireLe": "2026-12-20"}
+]
