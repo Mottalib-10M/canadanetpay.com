@@ -32,7 +32,7 @@ const SRC = [
   faqs={[
     { question: 'Will my CPP deductions go down in 2027?', answer: 'Yes, at every salary level. The rate falls from 5.95% to 5.75%, which more than offsets the higher ceiling: the maximum contribution moves from $4,230.45 to $4,209.00, and CPP and CPP2 together peak at $4,637 instead of $4,646.45. Your employer pays the same amount again, at the same rate.' },
     { question: 'Why do my EI premiums rise in 2027?', answer: 'Two things move at once. The premium rate set by the Canada Employment Insurance Commission goes from $1.63 to $1.64 per $100 of insurable earnings, and the maximum insurable earnings rise from $68,900 to $70,800 with average wages. A worker at the ceiling pays $1,161.12, which is $38.05 more than in 2026.' },
-    { question: 'What are the 2027 federal tax brackets?', answer: 'The Canada Revenue Agency published them on November 26, 2026, with an indexation of 2.6%: 14% up to $60,044, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above. The basic personal amount rises to $16,879 and the Canada employment amount to $1,540. The salary calculator on this site still applies the 2026 rules, which remain those of every 2026 paycheque.' },
+    { question: 'What are the 2027 federal tax brackets?', answer: 'The Canada Revenue Agency published them on November 26, 2026, with an indexation of 2.6%: 14% up to $60,044, 20.5% up to $120,088, 26% up to $186,157, 29% up to $265,203 and 33% above. The basic personal amount rises to $16,879 and the Canada employment amount to $1,540. The salary calculator on this site applies them when you choose 2027 in its Tax Year field; 2026 remains its default.' },
     { question: 'Do these figures apply in Quebec?', answer: 'Only the EI part. Quebec employees pay a reduced EI premium of $1.29 per $100 in 2027, at most $913.32, because the Quebec Parental Insurance Plan covers parental benefits. Instead of CPP they contribute to the Quebec Pension Plan, still 6.30% in 2027 on earnings up to $76,700, for a maximum of $4,611.60, and pay a QPIP premium of 0.43% on earnings up to $106,000, at most $455.80 (CRA, T4127 124th edition).' },
   ]}
 >
@@ -106,7 +106,8 @@ const SRC = [
     rises from {$(FEDERAL_2027.brackets[3].from)} to {$(FEDERAL_2027.brackets[4].from)}. The provincial and territorial
     tables for 2027 are in the CRA payroll formulas (T4127, 124th edition, effective January 1, 2027): Ontario, for
     example, starts its second bracket at $55,023 and raises its basic personal amount to $13,261. The salary calculator
-    on this site keeps the 2026 rules, which apply to every paycheque paid in 2026.
+    on this site applies all these 2027 tables, and Quebec's 2027 parameters, when you choose 2027 in its Tax Year field;
+    2026 stays its default, the rules of every paycheque paid in 2026. The <a href="/tax-calculator-2027/">2027 tax calculator</a> opens directly on 2027.
   </p>
 
   <h2>Quebec in 2027: QPP and QPIP</h2>

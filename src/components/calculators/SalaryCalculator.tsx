@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { calculateTakeHome, type CalculatorInput } from '../../lib/tax-engine-ca';
+import { calculateTakeHome, TAX_YEARS, type CalculatorInput, type TaxYear } from '../../lib/tax-engine-ca';
 import type { PayFrequency } from '../../data/federal-tax-2025';
 import { PROVINCES, ALL_PROVINCES } from '../../data/provinces';
 import { PAY_PERIODS } from '../../data/federal-tax-2025';
@@ -14,18 +14,22 @@ const URL_CONFIG = {
   prov: 'string' as const,
   freq: 'string' as const,
   rrsp: 'number' as const,
+  year: 'number' as const,
 };
 
 interface Props {
   lang?: 'en' | 'fr';
   defaultProvince?: string;
+  /** Year shown first (the 2027 page opens on 2027). */
+  defaultYear?: TaxYear;
 }
 
-export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}: Props) {
+export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', defaultYear = 2026 }: Props) {
   const [gross, setGross] = useState(75000);
   const [provinceCode, setProvinceCode] = useState(defaultProvince);
   const [payFrequency, setPayFrequency] = useState<PayFrequency>('bi_weekly');
   const [rrsp, setRrsp] = useState(0);
+  const [year, setYear] = useState<TaxYear>(defaultYear);
 
   useEffect(() => {
     const params = readUrlParams(URL_CONFIG);
@@ -33,6 +37,7 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
     if (params.prov && PROVINCES[params.prov]) setProvinceCode(params.prov);
     if (params.freq) setPayFrequency(params.freq as PayFrequency);
     if (params.rrsp) setRrsp(params.rrsp);
+    if (params.year && (TAX_YEARS as number[]).includes(params.year)) setYear(params.year as TaxYear);
   }, []);
 
   const result = useMemo(() => calculateTakeHome({
@@ -40,11 +45,12 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
     provinceCode,
     payFrequency,
     rrspContribution: rrsp,
-  }), [gross, provinceCode, payFrequency, rrsp]);
+    year,
+  }), [gross, provinceCode, payFrequency, rrsp, year]);
 
   useEffect(() => {
-    writeUrlParams({ gross, prov: provinceCode, freq: payFrequency, rrsp: rrsp || undefined });
-  }, [gross, provinceCode, payFrequency, rrsp]);
+    writeUrlParams({ gross, prov: provinceCode, freq: payFrequency, rrsp: rrsp || undefined, year: year === defaultYear ? undefined : year });
+  }, [gross, provinceCode, payFrequency, rrsp, year]);
 
   const isQuebec = PROVINCES[provinceCode]?.isQuebec;
 
@@ -94,6 +100,21 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en'}:
                   {fr ? (PROVINCE_FR[PROVINCES[code].name] ?? PROVINCES[code].name) : PROVINCES[code].name}
                 </option>
               ))}
+            </select>
+          </div>
+
+          {/* Tax year: 2027 uses the CRA T4127 of January 1, 2027 and Quebec's 2027 parameters */}
+          <div className="mb-4">
+            <label htmlFor="year" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              {fr ? 'Année d’imposition' : 'Tax Year'}
+            </label>
+            <select
+              id="year"
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value) as TaxYear)}
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 px-4 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+            >
+              {TAX_YEARS.map((y) => <option key={y} value={y}>{y === 2027 ? (fr ? '2027 (barèmes publiés)' : '2027 (published rates)') : String(y)}</option>)}
             </select>
           </div>
 

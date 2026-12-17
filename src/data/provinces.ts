@@ -217,6 +217,30 @@ export const PROVINCES: Record<string, ProvinceConfig> = {
   },
 };
 
+/**
+ * 2027 (calculator year selector): CRA T4127 124th edition, effective January 1, 2027, Tables 8.1 and 8.2, read 2026-12-17
+ * (each threshold checked against the KP constants of Table 8.1); Quebec: Finances Québec, Paramètres du régime
+ * d'imposition des particuliers pour l'année d'imposition 2027 (December 2026), table 3. British Columbia and Prince
+ * Edward Island keep their 2026 brackets and amounts; Ontario's health premium schedule is unchanged.
+ */
+const B = (a: number[], v: number[]): TaxBracket[] => a.map((min, i) => ({ min, max: a[i + 1] ?? Infinity, rate: v[i] }));
+const Y27: Record<string, Partial<ProvinceConfig>> = {
+  AB: { brackets: B([0, 62424, 157344, 188813, 251750, 377625], [0.08, 0.1, 0.12, 0.13, 0.14, 0.15]), basicPersonalAmount: 23225 },
+  MB: { brackets: B([0, 47000, 100000], [0.108, 0.1275, 0.174]), basicPersonalAmount: 15780 },
+  NB: { brackets: B([0, 53693, 107388, 198902], [0.094, 0.14, 0.16, 0.195]), basicPersonalAmount: 14019 },
+  NL: { brackets: B([0, 46152, 92303, 164792, 230710, 294734, 589469, 1178938], [0.087, 0.145, 0.158, 0.178, 0.198, 0.208, 0.213, 0.218]), basicPersonalAmount: 15495 },
+  NS: { brackets: B([0, 32080, 64160, 100827, 162624], [0.0879, 0.1495, 0.1667, 0.175, 0.21]), basicPersonalAmount: 12350 },
+  NT: { brackets: B([0, 54381, 108765, 176827], [0.059, 0.086, 0.122, 0.1405]), basicPersonalAmount: 18672 },
+  NU: { brackets: B([0, 57252, 114503, 186156], [0.04, 0.07, 0.09, 0.115]), basicPersonalAmount: 20170 },
+  ON: { brackets: B([0, 55023, 110049, 150000, 220000], [0.0505, 0.0915, 0.1116, 0.1216, 0.1316]), basicPersonalAmount: 13261, surtax: { threshold1: 5940, rate1: 0.2, threshold2: 7603, rate2: 0.36 }, ontarioTaxReduction: 306 },
+  QC: { brackets: B([0, 56055, 112105, 136410], [0.14, 0.19, 0.24, 0.2575]), basicPersonalAmount: 19549 },
+  SK: { brackets: B([0, 55950, 159856], [0.105, 0.125, 0.145]), basicPersonalAmount: 21411 },
+  YT: { brackets: B([0, 60044, 120088, 186157, 500000], [0.064, 0.09, 0.109, 0.128, 0.15]), basicPersonalAmount: 16879, employmentAmount: 1540 },
+};
+export const PROVINCES_2027: Record<string, ProvinceConfig> = Object.fromEntries(
+  Object.entries(PROVINCES).map(([k, v]) => [k, { ...v, ...(Y27[k] ?? {}) }]),
+);
+
 /** All province codes sorted alphabetically by name */
 export const ALL_PROVINCES = Object.keys(PROVINCES).sort((a, b) =>
   PROVINCES[a].name.localeCompare(PROVINCES[b].name)

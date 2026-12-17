@@ -1,0 +1,81 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import SalaryCalculator from '../../components/calculators/SalaryCalculator';
+import PayrollContext from '../../components/PayrollContext.astro';
+import OfficialSources from '../../components/OfficialSources.astro';
+import { calculateTakeHome } from '../../lib/tax-engine-ca';
+import { PROVINCES, PROVINCES_2027, ALL_PROVINCES } from '../../data/provinces';
+import { FEDERAL_2027 } from '../../data/payroll-2027';
+import { formatCurrency } from '../../lib/format';
+
+/* 2027 figures: CRA T4127 124th edition (effective January 1, 2027), CRA indexation page (2.6%), Finances Québec
+ * 2027 parameters (December 2026); read 2026-12-17. Every amount below is computed by the site's engine. */
+const G = 75000;
+const net = (p: string, year: 2026 | 2027) => calculateTakeHome({ grossAnnual: G, provinceCode: p, payFrequency: 'annual', year }).netAnnual;
+const rows = ALL_PROVINCES.map((p) => ({ p, a: net(p, 2026), b: net(p, 2027) }));
+const $ = (x: number) => formatCurrency(x);
+const on = rows.find((r) => r.p === 'ON')!;
+const qc = rows.find((r) => r.p === 'QC')!;
+const best = [...rows].sort((x, y) => y.b - x.b)[0];
+const pc = (x: number) => `${(x * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
+
+const faqs = [
+  { question: 'Is there a 2027 tax calculator for Canada yet?', answer: `Yes: the calculator on this page applies the official 2027 rules. The Canada Revenue Agency published the 2027 federal brackets and the provincial and territorial tables in its payroll formulas effective January 1, 2027 (T4127, 124th edition), and Quebec's Ministry of Finance published its 2027 tax parameters in December 2026. On a ${$(G)} salary in Ontario, take-home pay goes from ${$(on.a)} in 2026 to ${$(on.b)} in 2027.` },
+  { question: 'Why is my 2027 take-home pay higher than in 2026?', answer: `Three changes add up. The federal brackets and basic personal amount rise by 2.6% (indexation), most provinces index theirs too, and the CPP employee rate falls from 5.95% to 5.75%. EI goes the other way, from 1.63% to 1.64%, but the net effect is a few hundred dollars more a year on a middle salary.` },
+  { question: 'Which provinces did not index their 2027 tax brackets?', answer: 'British Columbia and Prince Edward Island keep their 2026 brackets and basic personal amounts in the CRA tables for January 2027, and Manitoba keeps its brackets and its $15,780 basic personal amount. Nova Scotia (3.5%) and Newfoundland and Labrador (3.3%) index at their own rates, Alberta at 2.0%.' },
+  { question: 'Does the 2027 calculator work for Quebec?', answer: `Yes. Quebec income tax uses the 2027 table of Finances Québec (14% up to $56,055, 19% up to $112,105, 24% up to $136,410, 25.75% above) and a basic personal amount of $19,549; QPP stays at 6.30% up to $76,700, QPIP at 0.43% up to $106,000. On ${$(G)}, a Quebec employee keeps ${$(qc.b)} in 2027 against ${$(qc.a)} in 2026.` },
+];
+
+const resume = `This calculator applies the 2027 rules to a Canadian salary: the federal brackets indexed by 2.6 percent, published by the Canada Revenue Agency, with 14 percent up to ${$(FEDERAL_2027.brackets[1].from)} and a basic personal amount of ${$(FEDERAL_2027.bpaMax)}; the provincial and territorial tables of the CRA payroll formulas effective January 1, 2027 (T4127, 124th edition); and, for Quebec, the 2027 parameters published by the Quebec Ministry of Finance in December 2026. Payroll contributions use the 2027 figures as well: CPP at 5.75 percent on earnings up to $76,700, CPP2 at 4 percent up to $87,400, EI at $1.64 per $100 up to $70,800. On a salary of ${$(G)}, take-home pay rises in every province, from ${$(on.a)} to ${$(on.b)} in Ontario; ${PROVINCES[best.p].name} leaves the most, ${$(best.b)}. Switch the Tax Year field to 2026 to compare with this year's paycheques.`;
+---
+
+<CalculatorLayout
+  slug="/tax-calculator-2027"
+  title="Tax Calculator 2027"
+  metaTitle="2027 Canada Tax Calculator: Take-Home Pay by Province"
+  metaDescription="2027 Canada tax calculator: net pay in every province with the 2027 federal brackets, provincial tables, CPP at 5.75% and EI at 1.64%. Compare with 2026."
+  h1="2027 Canada tax calculator: your take-home pay under the 2027 rules"
+  intro={`Enter a salary to see federal and provincial income tax, CPP and EI for 2027, with the tables the Canada Revenue Agency and Quebec published for January 1, 2027.`}
+  resume={resume}
+  faqs={faqs}
+>
+  <div data-chrome>
+    <SalaryCalculator client:idle defaultYear={2027} />
+  </div>
+
+  <Fragment slot="content">
+    <section class="mt-12 prose prose-gray dark:prose-invert max-w-none">
+      <h2>2027 Canada tax calculator against 2026: take-home pay on a {$(G)} salary</h2>
+      <p>Same salary, single employee, no RRSP contribution: the net pay each province leaves under the 2026 rules and under the 2027 rules, as this calculator computes it.</p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Province or territory</th><th>2026</th><th>2027</th><th>Change</th></tr></thead>
+          <tbody>
+            {rows.map((r) => <tr><td><a href={`/province/${PROVINCES[r.p].slug}/`}>{PROVINCES[r.p].name}</a></td><td>{$(r.a)}</td><td>{$(r.b)}</td><td>{$(r.b - r.a)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2027 provincial tax tables used</h2>
+      <p>The first rate, the income where the second bracket starts and the basic personal amount of each jurisdiction in 2027, beside 2026. Every bracket of the calculator comes from the same tables.</p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Province or territory</th><th>First rate</th><th>Second bracket from</th><th>Basic personal amount 2026</th><th>2027</th></tr></thead>
+          <tbody>
+            {ALL_PROVINCES.map((p) => { const n = PROVINCES_2027[p], o = PROVINCES[p]; return <tr><td>{n.name}</td><td>{pc(n.brackets[0].rate)}</td><td>{$(n.brackets[1].min)}</td><td>{$(o.basicPersonalAmount)}</td><td>{$(n.basicPersonalAmount)}</td></tr>; })}
+          </tbody>
+        </table>
+      </div>
+      <p>Federal and payroll figures for 2027 are explained line by line in the <a href="/guides/payroll-deductions-2027/">payroll deductions 2027 guide</a>. The <a href="/">salary calculator</a> on the home page opens on 2026, the rules of every paycheque paid this year.</p>
+
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html" target="_blank" rel="noopener">Canada Revenue Agency, T4127 Payroll Deductions Formulas, 124th edition, effective January 1, 2027 (Tables 8.1 and 8.2)</a></li>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html" target="_blank" rel="noopener">Canada Revenue Agency, indexation adjustment for personal income tax and benefit amounts (2027: 2.6%)</a></li>
+        <li><a href="https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/finances/publications-adm/parametres/AUTFR_RegimeImpot2027.pdf" target="_blank" rel="noopener">Finances Québec, Paramètres du régime d'imposition des particuliers pour l'année d'imposition 2027 (December 2026)</a></li>
+      </ul>
+    </section>
+  </Fragment>
+  <PayrollContext />
+  <OfficialSources />
+</CalculatorLayout>

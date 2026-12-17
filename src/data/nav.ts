@@ -24,6 +24,7 @@ export const headerNavEn: NavGroup[] = [
       { label: 'Salary Calculator', href: '/' },
       { label: 'Net to Gross', href: '/net-to-gross/' },
       { label: 'Income Tax Calculator', href: '/income-tax-calculator/' },
+      { label: 'Tax Calculator 2027', href: '/tax-calculator-2027/' },
       { label: 'CPP / QPP Calculator', href: '/cpp-calculator/' },
       { label: 'Bonus Tax Calculator', href: '/bonus-tax-calculator/' },
       { label: 'Hourly to Salary', href: '/hourly-to-salary/' },

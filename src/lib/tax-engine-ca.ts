@@ -45,7 +45,39 @@ import {
   type TaxBracket,
 } from '../data/federal-tax-2025';
 
-import { PROVINCES, type ProvinceConfig } from '../data/provinces';
+import { PROVINCES, PROVINCES_2027, type ProvinceConfig } from '../data/provinces';
+import { CPP_2027, CPP2_2027, EI_2027, QPP_2027, QPP2_2027, QPIP_2027, FEDERAL_2027, QC_WORKER_DEDUCTION_MAX_2027 } from '../data/payroll-2027';
+
+// ─── Tax year ───────────────────────────────────────────────────────────────
+// 2026 is the default everywhere; 2027 is chosen in the salary calculator (official 2027 figures, see payroll-2027.ts
+// and PROVINCES_2027). One parameter set per year, same formulas.
+
+export type TaxYear = 2026 | 2027;
+export const TAX_YEARS: TaxYear[] = [2026, 2027];
+const fb = FEDERAL_2027.brackets;
+const PARAMS = {
+  2026: {
+    fed: FEDERAL_BRACKETS, bpa: BASIC_PERSONAL_AMOUNT, bpaFrom: BPA_CLAWBACK_THRESHOLD, bpaTo: BPA_CLAWBACK_FULL, bpaMin: BPA_MINIMUM, cea: CANADA_EMPLOYMENT_AMOUNT,
+    cpp: { rate: CPP_RATE, base: CPP_BASE_RATE, exemption: CPP_EXEMPTION, ympe: CPP_MAX_PENSIONABLE_EARNINGS, max: CPP_MAX_CONTRIBUTION },
+    cpp2: { rate: CPP2_RATE, yampe: CPP2_MAX_PENSIONABLE_EARNINGS, max: CPP2_MAX_CONTRIBUTION },
+    qpp: { rate: QPP_RATE, base: QPP_BASE_RATE, exemption: QPP_EXEMPTION, ympe: QPP_MAX_PENSIONABLE_EARNINGS, max: QPP_MAX_CONTRIBUTION },
+    qpp2: { rate: QPP2_RATE, yampe: QPP2_MAX_PENSIONABLE_EARNINGS, max: QPP2_MAX_CONTRIBUTION },
+    ei: { rate: EI_RATE, mie: EI_MAX_INSURABLE_EARNINGS, max: EI_MAX_CONTRIBUTION, rateQc: EI_RATE_QUEBEC, maxQc: EI_MAX_CONTRIBUTION_QUEBEC },
+    qpip: { rate: QPIP_RATE, mie: QPIP_MAX_INSURABLE_EARNINGS, max: QPIP_MAX_CONTRIBUTION },
+    qcWorkerMax: QC_WORKER_DEDUCTION_MAX, prov: PROVINCES,
+  },
+  2027: {
+    fed: fb.map((b, i) => ({ min: b.from, max: fb[i + 1]?.from ?? Infinity, rate: b.rate })), bpa: FEDERAL_2027.bpaMax, bpaFrom: fb[3].from, bpaTo: fb[4].from, bpaMin: FEDERAL_2027.bpaMin, cea: FEDERAL_2027.canadaEmploymentAmount,
+    cpp: { rate: CPP_2027.rate, base: CPP_2027.baseRate, exemption: CPP_2027.exemption, ympe: CPP_2027.ympe, max: CPP_2027.max },
+    cpp2: { rate: CPP2_2027.rate, yampe: CPP2_2027.yampe, max: CPP2_2027.max },
+    qpp: { rate: QPP_2027.rate, base: QPP_2027.baseRate, exemption: CPP_2027.exemption, ympe: QPP_2027.ympe, max: QPP_2027.max },
+    qpp2: { rate: QPP2_2027.rate, yampe: QPP2_2027.yampe, max: QPP2_2027.max },
+    ei: { rate: EI_2027.rate, mie: EI_2027.mie, max: EI_2027.max, rateQc: EI_2027.rateQuebec, maxQc: EI_2027.maxQuebec },
+    qpip: { rate: QPIP_2027.rate, mie: QPIP_2027.mie, max: QPIP_2027.max },
+    qcWorkerMax: QC_WORKER_DEDUCTION_MAX_2027, prov: PROVINCES_2027,
+  },
+} as const;
+const P = (year: TaxYear = 2026) => PARAMS[year];
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -55,6 +87,8 @@ export interface CalculatorInput {
   payFrequency: PayFrequency;
   rrspContribution?: number;
   _skipMarginal?: boolean;
+  /** Tax year, 2026 by default. */
+  year?: TaxYear;
 }
 
 export interface TaxBandBreakdown {
@@ -120,28 +154,30 @@ function calcBrackets(taxableIncome: number, brackets: TaxBracket[]): { total: n
 // CPP2/QPP2), which are deducted from income rather than credited (T4127, factor F5).
 // Correction 2026-10-31 (audit of 2026-10-28): these were not deducted.
 
-function contributionSplit(grossAnnual: number, isQuebec: boolean) {
-  const pension = calculateCPPContribution(grossAnnual, isQuebec);
-  const fullRate = isQuebec ? QPP_RATE : CPP_RATE;
-  const baseRate = isQuebec ? QPP_BASE_RATE : CPP_BASE_RATE;
+function contributionSplit(grossAnnual: number, isQuebec: boolean, year: TaxYear = 2026) {
+  const pension = calculateCPPContribution(grossAnnual, isQuebec, year);
+  const pp = isQuebec ? P(year).qpp : P(year).cpp;
+  const fullRate = pp.rate;
+  const baseRate = pp.base;
   const base = round2(pension.cpp * (baseRate / fullRate));
   const enhanced = round2(pension.cpp - base + pension.cpp2);
-  const ei = calculateEIContribution(grossAnnual, isQuebec);
+  const ei = calculateEIContribution(grossAnnual, isQuebec, year);
   return { base, enhanced, ei: ei.ei, qpip: ei.qpip };
 }
 
-export function netIncome(grossAnnual: number, provinceCode: string, rrspContribution: number = 0): number {
+export function netIncome(grossAnnual: number, provinceCode: string, rrspContribution: number = 0, year: TaxYear = 2026): number {
   const isQuebec = PROVINCES[provinceCode]?.isQuebec ?? false;
-  return round2(Math.max(0, grossAnnual - rrspContribution - contributionSplit(grossAnnual, isQuebec).enhanced));
+  return round2(Math.max(0, grossAnnual - rrspContribution - contributionSplit(grossAnnual, isQuebec, year).enhanced));
 }
 
 // ─── Basic Personal Amount (with high-income clawback) ──────────────────────
 
-function getEffectiveBPA(netInc: number): number {
-  if (netInc <= BPA_CLAWBACK_THRESHOLD) return BASIC_PERSONAL_AMOUNT;
-  if (netInc >= BPA_CLAWBACK_FULL) return BPA_MINIMUM;
-  const reduction = ((netInc - BPA_CLAWBACK_THRESHOLD) / (BPA_CLAWBACK_FULL - BPA_CLAWBACK_THRESHOLD)) * (BASIC_PERSONAL_AMOUNT - BPA_MINIMUM);
-  return round2(BASIC_PERSONAL_AMOUNT - reduction);
+function getEffectiveBPA(netInc: number, year: TaxYear = 2026): number {
+  const p = P(year);
+  if (netInc <= p.bpaFrom) return p.bpa;
+  if (netInc >= p.bpaTo) return p.bpaMin;
+  const reduction = ((netInc - p.bpaFrom) / (p.bpaTo - p.bpaFrom)) * (p.bpa - p.bpaMin);
+  return round2(p.bpa - reduction);
 }
 
 // ─── Federal Income Tax ─────────────────────────────────────────────────────
@@ -150,19 +186,20 @@ export function calculateFederalTax(
   grossAnnual: number,
   provinceCode: string,
   rrspContribution: number = 0,
+  year: TaxYear = 2026,
 ): { total: number; taxableIncome: number; bands: TaxBandBreakdown[] } {
   const province = PROVINCES[provinceCode];
   const isQuebec = province?.isQuebec ?? false;
-  const split = contributionSplit(grossAnnual, isQuebec);
-  const taxableIncome = netIncome(grossAnnual, provinceCode, rrspContribution);
-  const { total: grossTax, bands } = calcBrackets(taxableIncome, FEDERAL_BRACKETS);
+  const split = contributionSplit(grossAnnual, isQuebec, year);
+  const taxableIncome = netIncome(grossAnnual, provinceCode, rrspContribution, year);
+  const { total: grossTax, bands } = calcBrackets(taxableIncome, P(year).fed);
 
   // Non-refundable credits at the lowest federal rate (14% in 2026):
   // basic personal amount, base CPP/QPP, EI and QPIP premiums, Canada employment amount
   const credits =
-    getEffectiveBPA(taxableIncome) +
+    getEffectiveBPA(taxableIncome, year) +
     split.base + split.ei + split.qpip +
-    Math.min(grossAnnual, CANADA_EMPLOYMENT_AMOUNT);
+    Math.min(grossAnnual, P(year).cea);
   let federalTax = Math.max(0, grossTax - round2(credits * FEDERAL_LOWEST_RATE));
 
   // Quebec abatement
@@ -175,68 +212,70 @@ export function calculateFederalTax(
 
 // ─── CPP / QPP ──────────────────────────────────────────────────────────────
 
-export function calculateCPPContribution(grossAnnual: number, isQuebec: boolean = false): { cpp: number; cpp2: number; total: number } {
+export function calculateCPPContribution(grossAnnual: number, isQuebec: boolean = false, year: TaxYear = 2026): { cpp: number; cpp2: number; total: number } {
+  const p = P(year);
   if (isQuebec) {
     // QPP
-    const qppEarnings = Math.min(grossAnnual, QPP_MAX_PENSIONABLE_EARNINGS) - QPP_EXEMPTION;
-    const qpp = qppEarnings > 0 ? Math.min(round2(qppEarnings * QPP_RATE), QPP_MAX_CONTRIBUTION) : 0;
+    const qppEarnings = Math.min(grossAnnual, p.qpp.ympe) - p.qpp.exemption;
+    const qpp = qppEarnings > 0 ? Math.min(round2(qppEarnings * p.qpp.rate), p.qpp.max) : 0;
 
     // QPP2
-    const qpp2Earnings = Math.min(grossAnnual, QPP2_MAX_PENSIONABLE_EARNINGS) - QPP_MAX_PENSIONABLE_EARNINGS;
-    const qpp2 = qpp2Earnings > 0 ? Math.min(round2(qpp2Earnings * QPP2_RATE), QPP2_MAX_CONTRIBUTION) : 0;
+    const qpp2Earnings = Math.min(grossAnnual, p.qpp2.yampe) - p.qpp.ympe;
+    const qpp2 = qpp2Earnings > 0 ? Math.min(round2(qpp2Earnings * p.qpp2.rate), p.qpp2.max) : 0;
 
     return { cpp: qpp, cpp2: qpp2, total: round2(qpp + qpp2) };
   }
 
   // CPP
-  const cppEarnings = Math.min(grossAnnual, CPP_MAX_PENSIONABLE_EARNINGS) - CPP_EXEMPTION;
-  const cpp = cppEarnings > 0 ? Math.min(round2(cppEarnings * CPP_RATE), CPP_MAX_CONTRIBUTION) : 0;
+  const cppEarnings = Math.min(grossAnnual, p.cpp.ympe) - p.cpp.exemption;
+  const cpp = cppEarnings > 0 ? Math.min(round2(cppEarnings * p.cpp.rate), p.cpp.max) : 0;
 
   // CPP2
-  const cpp2Earnings = Math.min(grossAnnual, CPP2_MAX_PENSIONABLE_EARNINGS) - CPP_MAX_PENSIONABLE_EARNINGS;
-  const cpp2 = cpp2Earnings > 0 ? Math.min(round2(cpp2Earnings * CPP2_RATE), CPP2_MAX_CONTRIBUTION) : 0;
+  const cpp2Earnings = Math.min(grossAnnual, p.cpp2.yampe) - p.cpp.ympe;
+  const cpp2 = cpp2Earnings > 0 ? Math.min(round2(cpp2Earnings * p.cpp2.rate), p.cpp2.max) : 0;
 
   return { cpp, cpp2, total: round2(cpp + cpp2) };
 }
 
 // ─── EI / QPIP ─────────────────────────────────────────────────────────────
 
-export function calculateEIContribution(grossAnnual: number, isQuebec: boolean = false): { ei: number; qpip: number; total: number } {
+export function calculateEIContribution(grossAnnual: number, isQuebec: boolean = false, year: TaxYear = 2026): { ei: number; qpip: number; total: number } {
+  const p = P(year);
   if (isQuebec) {
-    const eiEarnings = Math.min(grossAnnual, EI_MAX_INSURABLE_EARNINGS);
-    const ei = Math.min(round2(eiEarnings * EI_RATE_QUEBEC), EI_MAX_CONTRIBUTION_QUEBEC);
+    const eiEarnings = Math.min(grossAnnual, p.ei.mie);
+    const ei = Math.min(round2(eiEarnings * p.ei.rateQc), p.ei.maxQc);
 
-    const qpipEarnings = Math.min(grossAnnual, QPIP_MAX_INSURABLE_EARNINGS);
-    const qpip = Math.min(round2(qpipEarnings * QPIP_RATE), QPIP_MAX_CONTRIBUTION);
+    const qpipEarnings = Math.min(grossAnnual, p.qpip.mie);
+    const qpip = Math.min(round2(qpipEarnings * p.qpip.rate), p.qpip.max);
 
     return { ei, qpip, total: round2(ei + qpip) };
   }
 
-  const eiEarnings = Math.min(grossAnnual, EI_MAX_INSURABLE_EARNINGS);
-  const ei = Math.min(round2(eiEarnings * EI_RATE), EI_MAX_CONTRIBUTION);
+  const eiEarnings = Math.min(grossAnnual, p.ei.mie);
+  const ei = Math.min(round2(eiEarnings * p.ei.rate), p.ei.max);
 
   return { ei, qpip: 0, total: ei };
 }
 
 // ─── Provincial Income Tax ──────────────────────────────────────────────────
 
-export function calculateProvincialTax(grossAnnual: number, provinceCode: string, rrspContribution: number = 0): number {
-  const province = PROVINCES[provinceCode];
+export function calculateProvincialTax(grossAnnual: number, provinceCode: string, rrspContribution: number = 0, year: TaxYear = 2026): number {
+  const province = P(year).prov[provinceCode];
   if (!province) return 0;
   const isQuebec = province.isQuebec ?? false;
-  const split = contributionSplit(grossAnnual, isQuebec);
+  const split = contributionSplit(grossAnnual, isQuebec, year);
   const lowestRate = province.brackets[0].rate;
 
   if (isQuebec) {
     // Quebec: deduction for workers (6%, max $1,450 in 2026) and additional QPP deducted from income;
     // basic personal amount credited at 14%. No credit for QPP, EI or QPIP in Quebec.
-    const workerDeduction = Math.min(grossAnnual * QC_WORKER_DEDUCTION_RATE, QC_WORKER_DEDUCTION_MAX);
-    const taxable = Math.max(0, netIncome(grossAnnual, provinceCode, rrspContribution) - workerDeduction);
+    const workerDeduction = Math.min(grossAnnual * QC_WORKER_DEDUCTION_RATE, P(year).qcWorkerMax);
+    const taxable = Math.max(0, netIncome(grossAnnual, provinceCode, rrspContribution, year) - workerDeduction);
     const { total } = calcBrackets(taxable, province.brackets);
     return round2(Math.max(0, total - province.basicPersonalAmount * lowestRate));
   }
 
-  const taxableIncome = netIncome(grossAnnual, provinceCode, rrspContribution);
+  const taxableIncome = netIncome(grossAnnual, provinceCode, rrspContribution, year);
   const { total: grossProvTax } = calcBrackets(taxableIncome, province.brackets);
 
   // Credits at the lowest provincial rate: basic personal amount, base CPP and EI (T4127 K1P, K2P),
@@ -299,22 +338,23 @@ export function calculateTakeHome(input: CalculatorInput): CalculationResult {
     provinceCode,
     payFrequency,
     rrspContribution = 0,
+    year = 2026,
   } = input;
 
   const province = PROVINCES[provinceCode];
   const isQuebec = province?.isQuebec ?? false;
 
   // Federal income tax
-  const federal = calculateFederalTax(grossAnnual, provinceCode, rrspContribution);
+  const federal = calculateFederalTax(grossAnnual, provinceCode, rrspContribution, year);
 
   // CPP/QPP
-  const cppResult = calculateCPPContribution(grossAnnual, isQuebec);
+  const cppResult = calculateCPPContribution(grossAnnual, isQuebec, year);
 
   // EI/QPIP
-  const eiResult = calculateEIContribution(grossAnnual, isQuebec);
+  const eiResult = calculateEIContribution(grossAnnual, isQuebec, year);
 
   // Provincial tax
-  const provincialTax = calculateProvincialTax(grossAnnual, provinceCode, rrspContribution);
+  const provincialTax = calculateProvincialTax(grossAnnual, provinceCode, rrspContribution, year);
 
   // Ontario Health Premium
   const ontarioHP = province?.healthPremium ? calculateOntarioHealthPremium(federal.taxableIncome) : 0;
@@ -340,7 +380,7 @@ export function calculateTakeHome(input: CalculatorInput): CalculationResult {
   // Marginal rate
   const marginalTaxRate = input._skipMarginal
     ? 0
-    : calculateMarginalRate(grossAnnual, provinceCode, payFrequency, rrspContribution);
+    : calculateMarginalRate(grossAnnual, provinceCode, payFrequency, rrspContribution, year);
 
   return {
     grossAnnual,
@@ -373,12 +413,13 @@ function calculateMarginalRate(
   provinceCode: string,
   payFrequency: PayFrequency,
   rrspContribution: number,
+  year: TaxYear = 2026,
 ): number {
   const r1 = calculateTakeHome({
-    grossAnnual, provinceCode, payFrequency, rrspContribution, _skipMarginal: true,
+    grossAnnual, provinceCode, payFrequency, rrspContribution, _skipMarginal: true, year,
   });
   const r2 = calculateTakeHome({
-    grossAnnual: grossAnnual + 1, provinceCode, payFrequency, rrspContribution, _skipMarginal: true,
+    grossAnnual: grossAnnual + 1, provinceCode, payFrequency, rrspContribution, _skipMarginal: true, year,
   });
 
   const additionalTax =
