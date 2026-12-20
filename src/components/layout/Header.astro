@@ -88,4 +88,11 @@ const langSwitchMobileLabel = lang === 'fr' ? 'English version' : 'Version franc
     btn.setAttribute('aria-expanded', String(!expanded));
     menu?.classList.toggle('hidden');
   });
+  // Échap ferme le panneau depuis le bouton ou un de ses liens, remet aria-expanded à faux et rend le focus au bouton.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || btn?.getAttribute('aria-expanded') !== 'true') return;
+    btn.setAttribute('aria-expanded', 'false');
+    menu?.classList.add('hidden');
+    btn.focus();
+  });
 </script>

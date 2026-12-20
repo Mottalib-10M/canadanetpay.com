@@ -157,3 +157,23 @@ describe('payment dates', () => {
     expect(new Set(PAYMENT_DATES_2026.map((d) => d.slice(5, 7))).size).toBe(12);
   });
 });
+
+// Avis du 2026-12-20 : personne seule, RPC 900 $, SV à 65 ans. De 40 à 10 ans de résidence, le SRG compense la
+// partie manquante de la SV (art. 12(5)) ; sous 10 ans, ni SV ni SRG.
+describe('retirementIncome, résidence partielle', () => {
+  const run = (yearsAt65: number, cppMonthly = 900) => retirementIncome({ situation: 'single', yearsAt65, cppMonthly });
+  it('10, 39 et 40 ans : même total, SV + SRG constants', () => {
+    const full = run(40);
+    for (const y of [10, 39]) {
+      const r = run(y);
+      expect(r.oas.monthly).toBeCloseTo((OAS_FULL_MONTHLY * y) / 40, 2);
+      expect(r.oas.monthly + r.gis.monthly).toBeCloseTo(full.oas.monthly + full.gis.monthly, 2);
+      expect(r.monthlyTotal).toBeCloseTo(full.monthlyTotal, 2);
+    }
+  });
+  it('9 ans : RPC seul ; RPC de 9 $ avec 40 ans : SV entière', () => {
+    const r = run(9);
+    expect([r.oas.eligible, r.oas.monthly, r.gis.monthly, r.monthlyTotal]).toEqual([false, 0, 0, 900]);
+    expect(run(40, 9).oas.monthly).toBe(OAS_FULL_MONTHLY);
+  });
+});

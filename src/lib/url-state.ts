@@ -34,8 +34,19 @@ if (typeof window !== 'undefined') {
   for (const t of ['input', 'change', 'click', 'keydown']) document.addEventListener(t, mark, { once: true, capture: true });
 }
 
+/** Mesure : UN événement par session, quand un calculateur recalcule après une action du visiteur (jamais au
+ *  chargement ni aux valeurs par défaut). Il ne porte que le chemin de la page : aucune saisie, aucun résultat. */
+function succes(): void {
+  try {
+    if (sessionStorage.getItem('cnp-calc')) return;
+    sessionStorage.setItem('cnp-calc', '1');
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'calculator_result', { calculator: location.pathname });
+  } catch { /* stockage bloqué : pas de mesure plutôt qu'un doublon */ }
+}
+
 export function writeUrlParams(values: Record<string, any>): void {
   if (typeof window === 'undefined' || !interacted) return;
+  succes();
 
   if (debounceTimer) clearTimeout(debounceTimer);
 
