@@ -210,18 +210,22 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', 
             <tbody>
               {[
                 { label: fr ? 'Annuel' : 'Annual', gross: gross, net: result.netAnnual },
-                { label: fr ? 'Mensuel' : 'Monthly', gross: gross / 12, net: result.netMonthly },
-                { label: fr ? 'Aux deux semaines' : 'Bi-Weekly', gross: gross / 26, net: result.netBiWeekly },
-                { label: fr ? 'Hebdomadaire' : 'Weekly', gross: gross / 52, net: result.netWeekly },
+                { label: fr ? 'Mensuel' : 'Monthly', gross: gross / 12, net: result.netMonthly, f: 'monthly' },
+                { label: fr ? 'Bimensuel (24)' : 'Semi-Monthly (24)', gross: gross / 24, net: result.netAnnual / 24, f: 'semi_monthly' },
+                { label: fr ? 'Aux deux semaines' : 'Bi-Weekly', gross: gross / 26, net: result.netBiWeekly, f: 'bi_weekly' },
+                { label: fr ? 'Hebdomadaire' : 'Weekly', gross: gross / 52, net: result.netWeekly, f: 'weekly' },
               ].map((row, i) => (
-                <tr key={i} className={`border-b border-gray-50 dark:border-gray-800 ${i % 2 === 0 ? '' : 'bg-gray-50 dark:bg-gray-800/30'}`}>
-                  <td className="px-5 py-2 text-gray-700 dark:text-gray-300">{row.label}</td>
+                <tr key={i} aria-current={row.f === payFrequency ? 'true' : undefined} className={`border-b border-gray-50 dark:border-gray-800 ${row.f === payFrequency ? 'bg-brand-50 font-semibold dark:bg-brand-900/30' : i % 2 === 0 ? '' : 'bg-gray-50 dark:bg-gray-800/30'}`}>
+                  <td className="px-5 py-2 text-gray-700 dark:text-gray-300">{row.label}{row.f === payFrequency ? (fr ? ' (la vôtre)' : ' (yours)') : ''}</td>
                   <td className="px-5 py-2 text-right tabular-nums text-gray-600 dark:text-gray-400">{formatCurrencyLang(row.gross, lang)}</td>
                   <td className="px-5 py-2 text-right tabular-nums font-medium text-green-600 dark:text-green-400">{formatCurrencyLang(row.net, lang)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="px-5 py-3 text-xs text-gray-600 dark:text-gray-400">{fr
+            ? 'Net par paie = net annuel ÷ nombre de paies, le brut annuel restant le même. Les cotisations au RPC (ou RRQ) et à l’AE cessent une fois le maximum annuel atteint : les dernières paies de l’année peuvent donc être plus élevées.'
+            : 'Net per pay = annual net ÷ number of pays, with the same annual gross. CPP (or QPP) and EI deductions stop once the yearly maximum is reached, so the last pays of the year can be higher.'}</p>
         </div>
       </div>
     </div>

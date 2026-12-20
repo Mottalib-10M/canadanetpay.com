@@ -8,7 +8,7 @@ import { PhoneBar, useBelow } from './Headline';
 // les libellés sont désormais choisis selon la langue de la page (2026-09-21).
 const T = {
   en: {
-    takeHome: 'Your Take-Home Pay', perYear: 'per year', mo: '/mo', biWeekly: '/bi-weekly',
+    takeHome: 'Your Take-Home Pay', perYear: 'per year', mo: '/mo', biWeekly: '/bi-weekly', semi: '/semi-monthly pay', weekly: '/week',
     gross: 'Gross Salary', federal: 'Federal Income Tax', qpp: 'QPP (Quebec Pension Plan)',
     cpp: 'CPP (Canada Pension Plan)', ei: 'EI (Employment Insurance)',
     qpip: 'QPIP (Parental Insurance)', provincial: (p: string) => `${p} Provincial Tax`,
@@ -16,7 +16,7 @@ const T = {
     effective: 'Effective Tax Rate', marginal: 'Marginal Tax Rate', qpp2: 'QPP2', cpp2: 'CPP2',
   },
   fr: {
-    takeHome: 'Votre salaire net', perYear: 'par an', mo: '/mois', biWeekly: '/quinzaine',
+    takeHome: 'Votre salaire net', perYear: 'par an', mo: '/mois', biWeekly: '/quinzaine', semi: '/paie (24 par an)', weekly: '/semaine',
     gross: 'Salaire brut', federal: 'Impôt fédéral', qpp: 'RRQ (Régime de rentes du Québec)',
     cpp: 'RPC (Régime de pensions du Canada)', ei: 'AE (assurance-emploi)',
     qpip: 'RQAP (assurance parentale)', provincial: (p: string) => `Impôt provincial, ${p}`,
@@ -53,7 +53,8 @@ export default function ResultPanel({ result, lang = 'en' }: Props) {
           {formatCurrencyLang(result.netAnnual, lang)}
         </p>
         <p className="mt-1 text-brand-200 text-sm">
-          {t.perYear} &middot; {formatCurrencyLang(result.netMonthly, lang)}{t.mo} &middot; {formatCurrencyLang(result.netBiWeekly, lang)}{t.biWeekly}
+          {t.perYear} &middot; {formatCurrencyLang(result.netMonthly, lang)}{t.mo} &middot; {/* La fréquence choisie se voit dans le chiffre par paie (elle n'avait aucun effet visible en 24 ou 52 paies). */}
+          {result.payFrequency === 'semi_monthly' || result.payFrequency === 'weekly' ? <>{formatCurrencyLang(result.payPerPeriod, lang)}{result.payFrequency === 'weekly' ? t.weekly : t.semi}</> : <>{formatCurrencyLang(result.netBiWeekly, lang)}{t.biWeekly}</>}
         </p>
         <PhoneBar show={below} label={t.takeHome} value={formatCurrencyLang(result.netAnnual, lang)} target={head} />
       </div>
