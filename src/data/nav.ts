@@ -115,6 +115,7 @@ export const footerCalcLinksEn: NavLink[] = [
   { label: 'OAS Calculator', href: '/oas-calculator/' },
   { label: 'GIS Calculator', href: '/gis-calculator/' },
   { label: 'CPP + OAS + GIS', href: '/cpp-oas-gis-calculator/' },
+  { label: 'Salary After Tax by Amount', href: '/salary/' },
   { label: 'All Calculators', href: '/calculators/' },
   { label: 'Widget', href: '/embed/' },
 ];
@@ -146,6 +147,8 @@ export const footerGuideLinksEn: NavLink[] = [
 export const footerAboutLinksEn: NavLink[] = [
   { label: 'About Us', href: '/about/' },
   { label: 'Methodology', href: '/methodology/' },
+  { label: 'Glossary', href: '/glossary/' },
+  { label: 'Add the Calculator to Your Site', href: '/widget/' },
   { label: 'Contact', href: '/contact/' },
   { label: 'Privacy Policy', href: '/privacy/' },
   { label: 'Terms of Use', href: '/terms/' },
