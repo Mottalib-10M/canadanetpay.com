@@ -188,8 +188,8 @@ export function getBandContext(
       'In Alberta, the lowest-tax province, you retain ' + fmtC(abResult.netAnnual) +
       ', while in Quebec the higher QPP contributions and provincial rates reduce your take-home to ' + fmtC(qcResult.netAnnual) + '. ' +
       (prev ? 'Compared to earning ' + fmtC(prev) + ', your additional ' + fmtC(amount - prev) + ' of gross salary yields roughly ' + fmtC((onResult.netAnnual - (prev * (1 - onResult.effectiveTaxRate / 100))) / 12) + ' extra monthly net. ' : '') +
-      'The federal minimum wage is $17.30 per hour, which translates to approximately $36,000 for full-time work. ' +
-      'Provincial minimum wages range from $15.00 in Saskatchewan to $17.40 in British Columbia. ' +
+      'The federal minimum wage is $18.15 per hour, which translates to approximately $37,750 for full-time work. ' +
+      'Provincial minimum wages range from $15.00 in Alberta to $18.25 in British Columbia. ' +
       'At ' + fmtAmount + ' your hourly equivalent is $' + hourly + ' based on a standard 2,080-hour work year. ' +
       'Statistics Canada reports roughly 20% of Canadian workers earn in this range. ' +
       'The Basic Personal Amount of $16,452 shelters a meaningful portion of your income from federal tax, and your province provides an additional personal amount credit.'
