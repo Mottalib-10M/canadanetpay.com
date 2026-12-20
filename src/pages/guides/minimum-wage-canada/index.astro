@@ -20,7 +20,7 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
       },
       {
           "question": "What does the minimum wage work out to annually?",
-          "answer": "At a typical thirty-seven and a half hours a week it comes to somewhere between thirty and thirty-five thousand dollars a year before deductions, depending on the province. That sits below the first federal bracket threshold, so none of it is taxed at more than the lowest rate, and the basic personal amount shelters a meaningful share of it entirely."
+          "answer": "At a typical thirty-seven and a half hours a week it comes to somewhere between about twenty-nine and thirty-nine thousand dollars a year before deductions, depending on the province or territory. That sits below the first federal bracket threshold, so none of it is taxed at more than the lowest rate, and the basic personal amount shelters a meaningful share of it entirely."
       },
       {
           "question": "Is the minimum wage the same as a living wage?",
@@ -39,7 +39,7 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
 <div slot="simulateur" data-chrome><MiniSimAutonome client:visible spacing="mb-4 mt-0" kind="hourly" lang="en" locale="en-CA" href="/hourly-to-salary/" /></div>
 
   <p>
-    Most provinces adjust their minimum wage annually on either January 1 or October 1, often tying increases
+    Most provinces adjust their minimum wage annually on either April 1 or October 1, often tying increases
     to the Consumer Price Index (CPI) to keep pace with inflation. Understanding these rates is essential for
     both workers and employers to ensure compliance with employment standards legislation.
   </p>
@@ -110,8 +110,8 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
   <p>
     Alberta's minimum wage has remained at $15.00 per hour since October 1, 2018, making it the lowest
     general minimum wage in Canada. Alberta does not have a legislated schedule for
-    future increases. Students under 18 who work 28 hours per week or less earn a youth minimum wage of
-    $13.00 per hour. Alberta also eliminated the lower liquor server wage in 2016.
+    future increases. Students under 18 earn a student minimum wage of $13.00 per hour for the first 28 hours
+    worked in a week while school is in session, and for all regular hours during school breaks and the summer. Alberta also eliminated the lower liquor server wage in 2016.
   </p>
 
   <h3>Quebec Minimum Wage</h3>
@@ -153,7 +153,8 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
     Only a few provinces have youth or student-specific minimum wage rates that differ from the general rate:
   </p>
   <ul>
-    <li><strong>Alberta:</strong> $13.00 per hour for students under 18 working 28 hours per week or less.</li>
+    <li><strong>Alberta:</strong> $13.00 per hour for students under 18, for the first 28 hours worked in a week
+      while school is in session and for all regular hours during school breaks; hours beyond 28 are paid at $15.00.</li>
     <li><strong>Ontario:</strong> $16.90 per hour for students under 18 who work 28 hours per week or less when
       school is in session, or who work during a school break or the summer holidays.</li>
     <li><strong>Other provinces:</strong> Most provinces apply the general minimum wage to all workers
@@ -184,14 +185,19 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
         </tr>
       </thead>
       <tbody>
-        <tr><td>January 1</td><td>Nunavut</td></tr>
         <tr><td>April 1</td><td>Federal, New Brunswick, Newfoundland, Nova Scotia, PEI, Yukon</td></tr>
         <tr><td>May 1</td><td>Quebec</td></tr>
         <tr><td>June 1</td><td>British Columbia</td></tr>
+        <tr><td>September 1</td><td>Northwest Territories, Nunavut</td></tr>
         <tr><td>October 1</td><td>Alberta (when adjusted), Manitoba, Ontario, Saskatchewan</td></tr>
       </tbody>
     </table>
   </div>
+  <p>
+    In 2026, Nova Scotia and Prince Edward Island raised their rate twice, on April 1 and again on October 1.
+    Nova Scotia returns to a single adjustment every April 1 from 2027, and Prince Edward Island's next
+    step, to $17.60, is set for April 1, 2027.
+  </p>
 
   <h2>Minimum Wage and Take-Home Pay</h2>
   <p>
@@ -208,6 +214,11 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
     <li><a href="https://www.ontario.ca/document/your-guide-employment-standards-act-0/minimum-wage" target="_blank" rel="noopener">Ontario: Minimum Wage</a></li>
     <li><a href="https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/wages/minimum-wage" target="_blank" rel="noopener">BC: Minimum Wage</a></li>
     <li><a href="https://www.alberta.ca/minimum-wage" target="_blank" rel="noopener">Alberta: Minimum Wage</a></li>
+    <li><a href="https://www.gov.mb.ca/labour/standards/doc,minimum-wage,factsheet.html" target="_blank" rel="noopener">Manitoba: Minimum Wage</a></li>
+    <li><a href="https://www.saskatchewan.ca/business/employment-standards/payment-of-wages-payroll-administration-benefits-and-time-sheets/minimum-wage-and-reporting-for-duty-pay" target="_blank" rel="noopener">Saskatchewan: Minimum Wage</a></li>
+    <li><a href="https://novascotia.ca/just/regulations/regs/lscmwgen.htm" target="_blank" rel="noopener">Nova Scotia: Minimum Wage Order (General)</a></li>
+    <li><a href="https://www.princeedwardisland.ca/en/information/workforce-advanced-learning-and-population/minimum-wage-order-board-and-lodging" target="_blank" rel="noopener">Prince Edward Island: Minimum Wage</a></li>
+    <li><a href="https://www.gov.nl.ca/releases/2026/government-services/0226n02/" target="_blank" rel="noopener">Newfoundland and Labrador: minimum wage, April 1, 2026</a></li>
     <li><a href="https://www.cnesst.gouv.qc.ca/en/working-conditions/wage-and-pay/wages/minimum-wage" target="_blank" rel="noopener">Quebec: Minimum Wage</a></li>
   </ul>
   <OfficialSources />
