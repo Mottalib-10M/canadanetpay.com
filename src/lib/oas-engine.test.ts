@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { oasPension, recoveryTax, gis, gisIncome, allowance, allowanceSurvivor, retirementIncome, residualDeduction } from './oas-engine';
 import {
   OAS_FULL_MONTHLY, OAS_75_PUBLISHED, OAS_DEFERRED_PUBLISHED, GIS_SINGLE_MAX, GIS_COUPLE_MAX,
-  ALLOWANCE_MAX, AFS_MAX, PUBLISHED_CUTOFFS, PAYMENT_DATES_2026,
+  ALLOWANCE_MAX, AFS_MAX, PUBLISHED_CUTOFFS, PAYMENT_DATES_2026, PAYMENT_DATES_2027,
 } from '../data/oas-2026';
 
 describe('OAS pension', () => {
@@ -155,6 +155,12 @@ describe('payment dates', () => {
   it('lists twelve 2026 dates, one per month', () => {
     expect(PAYMENT_DATES_2026).toHaveLength(12);
     expect(new Set(PAYMENT_DATES_2026.map((d) => d.slice(5, 7))).size).toBe(12);
+  });
+  it('lists twelve 2027 dates, one per month, none on a weekend (Canada.ca calendar read on 2026-12-23)', () => {
+    expect(PAYMENT_DATES_2027).toHaveLength(12);
+    expect(PAYMENT_DATES_2027.map((d) => d.slice(0, 7))).toEqual(Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, '0')}`));
+    for (const d of PAYMENT_DATES_2027) expect([0, 6]).not.toContain(new Date(d + 'T12:00:00Z').getUTCDay());
+    expect(PAYMENT_DATES_2027[0]).toBe('2027-01-27'); expect(PAYMENT_DATES_2027[11]).toBe('2027-12-22');
   });
 });
 

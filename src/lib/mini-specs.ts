@@ -5,7 +5,7 @@ import { formatCurrencyLang, formatPercentLang } from './format';
 import type { MiniSpec } from './mini-types';
 import { contributions2027 } from '../data/payroll-2027';
 import { oasPension, gis, gisIncome, recoveryTax, GIS_SITUATIONS } from './oas-engine';
-import { PAYMENT_DATES_2026, OAS_FULL_MONTHLY } from '../data/oas-2026';
+import { PAYMENT_DATES_2027, OAS_FULL_MONTHLY } from '../data/oas-2026';
 
 type L = 'en' | 'fr';
 const T = <A>(l: L, en: A, fr: A) => (l === 'fr' ? fr : en);
@@ -44,8 +44,8 @@ const SPECS: Record<string, (l: L) => MiniSpec> = {
   oas: (l) => { const $ = (x: number) => formatCurrencyLang(x, l, true); return { title: T(l, 'Your OAS pension and payment dates', 'Votre pension de la SV'), cta: T(l, 'OAS calculator', 'Calculateur de la SV'), inputs: [
     { id: 'y', label: T(l, 'Years in Canada after 18', 'Années au Canada après 18 ans'), def: 40, unit: T(l, 'years', 'ans'), max: 1000 },
     { id: 'b', label: T(l, 'Your age', 'Votre âge'), def: 0, options: [{ value: '0', label: '65-74' }, { value: '1', label: '75+' }] }], run: ({ y, b }) => {
-    const r = oasPension({ yearsAt65: y, age75: b === 1 }); const next = PAYMENT_DATES_2026.slice(-3).map((d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }));
-    return { head: [T(l, 'OAS per month', 'SV par mois'), $(r.monthly)], rows: [[T(l, 'Per year', 'Par année'), $(r.annual)], [T(l, 'Residence fraction', 'Fraction de résidence'), r.eligible ? `${r.yearsUsed}/40` : T(l, 'under 10 years', 'moins de 10 ans')], [T(l, 'Paid on (Oct-Dec 2026)', 'Versée le'), next.join(', ')]] };
+    const r = oasPension({ yearsAt65: y, age75: b === 1 }); const next = PAYMENT_DATES_2027.slice(0, 3).map((d) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { month: 'long', day: 'numeric' }));
+    return { head: [T(l, 'OAS per month', 'SV par mois'), $(r.monthly)], rows: [[T(l, 'Per year', 'Par année'), $(r.annual)], [T(l, 'Residence fraction', 'Fraction de résidence'), r.eligible ? `${r.yearsUsed}/40` : T(l, 'under 10 years', 'moins de 10 ans')], [T(l, 'Paid on (Jan-Mar 2027)', 'Versée le'), next.join(', ')]] };
   } }; },
   gis: (l) => { const $ = (x: number) => formatCurrencyLang(x, l, true); return { title: T(l, 'Your Guaranteed Income Supplement', 'Votre Supplément de revenu garanti'), cta: T(l, 'Full GIS calculator', 'Calculateur du SRG'), inputs: [
     { id: 's', label: T(l, 'Situation', 'Situation'), def: 0, options: GIS_SITUATIONS.map((x, i) => ({ value: String(i), label: x.label })) },

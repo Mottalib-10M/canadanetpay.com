@@ -5,7 +5,7 @@ import OasSources from '../../components/OasSources.astro';
 import { oasPension } from '../../lib/oas-engine';
 import { formatCurrencyLang } from '../../lib/format';
 import {
-  OAS_FULL_MONTHLY, OAS_75_PUBLISHED, OAS_QUARTER, OAS_VERIFIED, OAS_QUARTER_INCREASE, OAS_YEAR_INCREASE,
+  OAS_FULL_MONTHLY, OAS_75_PUBLISHED, OAS_QUARTER, OAS_VERIFIED, OAS_QUARTER_INCREASE, OAS_YEAR_INCREASE, OAS_NEXT_QUARTER, OAS_NEXT_INCREASE, OAS_NEXT_YEAR_INCREASE,
   OAS_DEFERRED_PUBLISHED, RECOVERY_YEARS, OAS_MIN_YEARS, OAS_FULL_YEARS, OAS_ABROAD_YEARS,
 } from '../../data/oas-2026';
 
@@ -20,7 +20,7 @@ const p22d = oasPension({ yearsAt65: 22, deferralMonths: 60 });
 const faqs = [
   {
     question: 'How much is the OAS pension from October to December 2026?',
-    answer: `A full Old Age Security pension pays ${m(OAS_FULL_MONTHLY)} a month between 65 and 74 and ${m(OAS_75_PUBLISHED)} from the month after your 75th birthday. The amounts rose ${pct(OAS_QUARTER_INCREASE)} this quarter, ${pct(OAS_YEAR_INCREASE)} over twelve months, and are reviewed again in January to follow the Consumer Price Index. A partial pension is a fraction of these figures.`,
+    answer: `A full Old Age Security pension pays ${m(OAS_FULL_MONTHLY)} a month between 65 and 74 and ${m(OAS_75_PUBLISHED)} from the month after your 75th birthday. The amounts rose ${pct(OAS_QUARTER_INCREASE)} this quarter, ${pct(OAS_YEAR_INCREASE)} over twelve months, and Service Canada has announced a further ${pct(OAS_NEXT_INCREASE)} for ${OAS_NEXT_QUARTER}. A partial pension is a fraction of these figures.`,
   },
   {
     question: 'How many years in Canada do I need for OAS?',
@@ -67,6 +67,14 @@ const faqs = [
         The table gives the monthly pension for a person who starts at 65, by complete years of residence in
         Canada after age 18. The second column adds the 10% increase that applies from the month after the
         75th birthday. Each line is the full pension multiplied by the number of years over 40, rounded to the cent.
+      </p>
+      <p>
+        <strong>From January 2027:</strong> Service Canada has announced that OAS benefits will increase by
+        {' '}{pct(OAS_NEXT_INCREASE)} for the {OAS_NEXT_QUARTER} quarter, an increase of {pct(OAS_NEXT_YEAR_INCREASE)} over
+        the past year (<a href="https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/payments.html" target="_blank" rel="noopener noreferrer">Old Age Security payment amounts</a>,
+        read on December 23, 2026). The official table still showed the {OAS_QUARTER} amounts on that day, so the
+        figures on this page stay those until the new dollar amounts are published. The first 2027 payment arrives on January 27, 2027:
+        see the <a href="/oas-payment-dates/">2027 payment dates</a>.
       </p>
       <div class="overflow-x-auto">
         <table>

@@ -106,3 +106,22 @@ export const PAYMENT_DATES_2026 = [
   '2026-01-28', '2026-02-25', '2026-03-27', '2026-04-28', '2026-05-27', '2026-06-26',
   '2026-07-29', '2026-08-27', '2026-09-25', '2026-10-28', '2026-11-26', '2026-12-22',
 ];
+
+/**
+ * CPP and OAS payment dates 2027, read on 2026-12-23 on the Government of Canada benefits payment
+ * calendar, section « Old Age Security 2027 » (same twelve days under « Canada Pension Plan 2027 »).
+ * https://www.canada.ca/en/services/benefits/calendar.html
+ */
+export const PAYMENT_DATES_2027 = [
+  '2027-01-27', '2027-02-24', '2027-03-25', '2027-04-28', '2027-05-27', '2027-06-28',
+  '2027-07-28', '2027-08-27', '2027-09-27', '2027-10-27', '2027-11-26', '2027-12-22',
+];
+export const PAYMENT_DATES_2027_URL = 'https://www.canada.ca/en/services/benefits/calendar.html';
+/**
+ * Next adjustment announced by Service Canada [SC-PAY], read on 2026-12-23: « OAS benefits will increase by 0.4%
+ * for the January to March 2027 quarter, for an increase of 3.1% over the past year ». The dollar amounts of that
+ * quarter were not in the official table on that day: none is derived here.
+ */
+export const OAS_NEXT_QUARTER = 'January to March 2027';
+export const OAS_NEXT_INCREASE = 0.004;
+export const OAS_NEXT_YEAR_INCREASE = 0.031;
