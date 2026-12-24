@@ -1,0 +1,95 @@
+---
+import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
+import MiniSimAutonome from '../../components/calc/MiniSimAutonome';
+import OasSources from '../../components/OasSources.astro';
+import { formatCurrencyLang } from '../../lib/format';
+import {
+  PAYMENT_DATES_2026, PAYMENT_DATES_2027, PAYMENT_DATES_2027_URL, OAS_NEXT_QUARTER, OAS_NEXT_INCREASE, OAS_QUARTER, OAS_VERIFIED,
+  OAS_FULL_MONTHLY, OAS_75_PUBLISHED,
+} from '../../data/oas-2026';
+
+/* 2027 dates: Government of Canada benefits payment calendar, "Old Age Security 2027", re-read on 2026-12-24. */
+const m = (x: number) => formatCurrencyLang(x, 'en', true);
+const at = (iso: string) => new Date(iso + 'T12:00:00Z');
+const fmt = (iso: string, o: Intl.DateTimeFormatOptions) => at(iso).toLocaleDateString('en-CA', { ...o, timeZone: 'UTC' });
+const day = (iso: string) => fmt(iso, { weekday: 'long', month: 'long', day: 'numeric' });
+const quarterOf = (iso: string) => ['January to March', 'April to June', 'July to September', 'October to December'][Math.floor((Number(iso.slice(5, 7)) - 1) / 3)];
+const rows = PAYMENT_DATES_2027.map((iso, i) => ({ iso, month: fmt(iso, { month: 'long' }), label: day(iso), q: quarterOf(iso), d26: fmt(PAYMENT_DATES_2026[i], { month: 'long', day: 'numeric' }) }));
+const gap = Math.round((at(PAYMENT_DATES_2027[0]).getTime() - at(PAYMENT_DATES_2026[11]).getTime()) / 86400000);
+const days = PAYMENT_DATES_2027.slice(0, 11).map((iso) => Number(iso.slice(8)));
+const lo = Math.min(...days), hi = Math.max(...days);
+const pct = (OAS_NEXT_INCREASE * 100).toFixed(1);
+
+const faqs = [
+  {
+    question: 'When is the first OAS payment of 2027?',
+    answer: `On ${day(PAYMENT_DATES_2027[0])}, 2027. It comes ${gap} days after the December 2026 payment, which was brought forward to ${day(PAYMENT_DATES_2026[11])}. The next two payments are on ${rows[1].label} and ${rows[2].label}. The Canada Pension Plan is paid on the same days.`,
+  },
+  {
+    question: 'Are the CPP payment dates 2027 the same as the OAS dates?',
+    answer: 'Yes. The Government of Canada calendar lists the same twelve days under "Canada Pension Plan 2027" and "Old Age Security 2027". The Guaranteed Income Supplement, the Allowance and the Allowance for the Survivor are paid with the OAS pension on those days.',
+  },
+  {
+    question: 'How much will the OAS payment be in January 2027?',
+    answer: `Service Canada has announced an increase of ${pct}% for ${OAS_NEXT_QUARTER}. The dollar amounts of that quarter were not in its table on December 24, 2026; for ${OAS_QUARTER}, the full pension was ${m(OAS_FULL_MONTHLY)} a month from 65 to 74 and ${m(OAS_75_PUBLISHED)} from 75.`,
+  },
+  {
+    question: 'When is the December 2027 OAS payment?',
+    answer: `On ${day(PAYMENT_DATES_2027[11])}, 2027, earlier than the other months so that it arrives before the holidays. It is the December payment, not an advance on January 2028.`,
+  },
+];
+const resume = `Old Age Security and the Canada Pension Plan are paid on twelve days in 2027, from ${day(PAYMENT_DATES_2027[0])} to ${day(PAYMENT_DATES_2027[11])}. Outside December, the payment falls between the ${lo}th and the ${hi}th of the month. The dates on this page are those of the Government of Canada benefits payment calendar. Service Canada has announced a ${pct}% increase of OAS benefits for ${OAS_NEXT_QUARTER}; the amounts in dollars had not been published on December 24, 2026.`;
+---
+
+<CalculatorLayout
+  slug="/oas-payment-dates-2027"
+  title="OAS Payment Dates 2027"
+  metaTitle="OAS Payment Dates 2027: Old Age Security Payment Calendar"
+  metaDescription="OAS payment dates 2027 month by month, shared with CPP: first payment on January 27, 2027, early December payment on the 22nd, and the January increase."
+  h1="OAS Payment Dates 2027, month by month"
+  intro="The twelve OAS payment dates 2027 on which Old Age Security, the Guaranteed Income Supplement and CPP are paid, from the official Government of Canada calendar."
+  faqs={faqs}
+  resume={resume}
+  verified={OAS_VERIFIED}
+  sourcesLine="Service Canada, ESDC"
+>
+  <div data-outil>
+    <MiniSimAutonome client:visible kind="oas" lang="en" locale="en-CA" href="/oas-calculator/" />
+  </div>
+
+  <Fragment slot="content">
+    <section class="mt-12 prose prose-gray dark:prose-invert max-w-none">
+      <h2>OAS payment dates 2027: the calendar</h2>
+      <p>
+        First payment of the year: <strong>{day(PAYMENT_DATES_2027[0])}, 2027</strong>. The dates are those of the
+        {' '}<a href={PAYMENT_DATES_2027_URL} target="_blank" rel="noopener noreferrer">Government of Canada benefits payment calendar</a>,
+        read on December 24, 2026. The 2026 column shows the payment day of the same month a year earlier; the full
+        2026 calendar is on the <a href="/oas-payment-dates/">OAS payment dates 2026</a> page.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Month</th><th>Payment date 2027</th><th>Amount quarter</th><th>Same month in 2026</th></tr></thead>
+          <tbody>
+            {rows.map((x) => <tr><td>{x.month}</td><td>{x.label}</td><td>{x.q}</td><td>{x.d26}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>From the December 2026 payment to January 2027</h2>
+      <p>
+        The December 2026 payment was made on {day(PAYMENT_DATES_2026[11])}, and the January 2027 payment arrives on
+        {' '}{day(PAYMENT_DATES_2027[0])}: {gap} days apart, the longest wait of the year. Each payment is for the month
+        in which it arrives, so nothing is missing; the December date is simply early.
+      </p>
+
+      <h2>OAS amount from January 2027</h2>
+      <p>
+        OAS amounts are adjusted in January, April, July and October. Service Canada has announced that benefits
+        increase by {pct}% for {OAS_NEXT_QUARTER}. The dollar amounts of that quarter were not in the official table
+        on December 24, 2026. For {OAS_QUARTER}, the full pension was {m(OAS_FULL_MONTHLY)} a month from 65 to 74
+        and {m(OAS_75_PUBLISHED)} from 75. To estimate your own pension, use the <a href="/oas-calculator/">OAS calculator</a>.
+      </p>
+    </section>
+    <OasSources only={['dates2027', 'dates', 'payments']} />
+  </Fragment>
+</CalculatorLayout>

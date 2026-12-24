@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { calculateTakeHome, TAX_YEARS, type CalculatorInput, type TaxYear } from '../../lib/tax-engine-ca';
+import { calculateTakeHome, defaultTaxYear, TAX_YEARS, type CalculatorInput, type TaxYear } from '../../lib/tax-engine-ca';
 import type { PayFrequency } from '../../data/federal-tax-2025';
 import { PROVINCES, ALL_PROVINCES } from '../../data/provinces';
 import { PAY_PERIODS } from '../../data/federal-tax-2025';
@@ -24,12 +24,14 @@ interface Props {
   defaultYear?: TaxYear;
 }
 
-export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', defaultYear = 2026 }: Props) {
+export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', defaultYear }: Props) {
   const [gross, setGross] = useState(75000);
   const [provinceCode, setProvinceCode] = useState(defaultProvince);
   const [payFrequency, setPayFrequency] = useState<PayFrequency>('bi_weekly');
   const [rrsp, setRrsp] = useState(0);
-  const [year, setYear] = useState<TaxYear>(defaultYear);
+  // Server render is 2026 (or the page's year); the browser switches to the current tax year after hydration.
+  const [base, setBase] = useState<TaxYear>(defaultYear ?? 2026);
+  const [year, setYear] = useState<TaxYear>(defaultYear ?? 2026);
 
   useEffect(() => {
     const params = readUrlParams(URL_CONFIG);
@@ -37,7 +39,9 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', 
     if (params.prov && PROVINCES[params.prov]) setProvinceCode(params.prov);
     if (params.freq) setPayFrequency(params.freq as PayFrequency);
     if (params.rrsp) setRrsp(params.rrsp);
-    if (params.year && (TAX_YEARS as number[]).includes(params.year)) setYear(params.year as TaxYear);
+    const auto = defaultYear ?? defaultTaxYear();
+    setBase(auto);
+    setYear(params.year && (TAX_YEARS as number[]).includes(params.year) ? (params.year as TaxYear) : auto);
   }, []);
 
   const result = useMemo(() => calculateTakeHome({
@@ -49,8 +53,8 @@ export default function SalaryCalculator({ defaultProvince = 'ON', lang = 'en', 
   }), [gross, provinceCode, payFrequency, rrsp, year]);
 
   useEffect(() => {
-    writeUrlParams({ gross, prov: provinceCode, freq: payFrequency, rrsp: rrsp || undefined, year: year === defaultYear ? undefined : year });
-  }, [gross, provinceCode, payFrequency, rrsp, year]);
+    writeUrlParams({ gross, prov: provinceCode, freq: payFrequency, rrsp: rrsp || undefined, year: year === base ? undefined : year });
+  }, [gross, provinceCode, payFrequency, rrsp, year, base]);
 
   const isQuebec = PROVINCES[provinceCode]?.isQuebec;
 

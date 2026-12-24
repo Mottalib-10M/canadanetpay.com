@@ -45,3 +45,11 @@ describe('salary calculator, year 2027', () => {
     expect(a.netAnnual).not.toBe(47611.04);
   });
 });
+
+import { defaultTaxYear } from './tax-engine-ca';
+describe('default tax year switches on January 1, 2027', () => {
+  it('2026 until December 31, 2026, 2027 from January 1, 2027', () => {
+    expect(defaultTaxYear(new Date(2026, 11, 31, 23, 59))).toBe(2026);
+    expect(defaultTaxYear(new Date(2027, 0, 1, 0, 0))).toBe(2027);
+  });
+});

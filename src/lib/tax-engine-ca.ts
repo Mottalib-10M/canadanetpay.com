@@ -54,6 +54,8 @@ import { CPP_2027, CPP2_2027, EI_2027, QPP_2027, QPP2_2027, QPIP_2027, FEDERAL_2
 
 export type TaxYear = 2026 | 2027;
 export const TAX_YEARS: TaxYear[] = [2026, 2027];
+/** Year a calculator opens on: 2027 from January 1, 2027 (visitor's clock), all 2027 tables being official. */
+export const defaultTaxYear = (now: Date = new Date()): TaxYear => (now.getFullYear() >= 2027 ? 2027 : 2026);
 const fb = FEDERAL_2027.brackets;
 const PARAMS = {
   2026: {
